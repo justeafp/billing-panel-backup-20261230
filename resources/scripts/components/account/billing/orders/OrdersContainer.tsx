@@ -197,6 +197,7 @@ function OrderTable({ server_id }: { server_id?: number }) {
 }
 
 function BillingStats() {
+    const { t } = useTranslation();
     const [orders, setOrders] = useState<Order[] | undefined>();
 
     useEffect(() => {

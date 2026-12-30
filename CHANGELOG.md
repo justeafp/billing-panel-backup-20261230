@@ -11,6 +11,10 @@ php artisan rensth:notify-update
 
 Gunakan `--dry-run` untuk melihat payload sebelum dikirim.
 
+## 2026-12-30 - Perbaikan halaman Orders
+
+- **Billing → Orders** tidak lagi error: kartu ringkasan (layanan aktif, pendapatan bulanan, total belanja, pesanan menunggu) memakai fungsi terjemahan tanpa menyiapkannya, yang membuat seluruh halaman gagal dimuat. Sudah diperbaiki dan dicek ulang ke seluruh komponen.
+
 ## 2026-12-30 - Terjemahan menyeluruh antarmuka
 
 - Label bersama sekarang otomatis diterjemahkan: judul tombol, judul tabel, judul kotak/konten, dialog, dan form (termasuk yang di area admin). Kamu tidak perlu lagi membuka tiap halaman untuk mencari teks Inggris yang tersisa.
