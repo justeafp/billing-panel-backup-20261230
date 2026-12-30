@@ -13,7 +13,7 @@ Gunakan `--dry-run` untuk melihat payload sebelum dikirim.
 
 ## 2026-12-30 - Perbaikan halaman Orders
 
-- **Billing → Orders** tidak lagi error: kartu ringkasan (layanan aktif, pendapatan bulanan, total belanja, pesanan menunggu) memakai fungsi terjemahan tanpa menyiapkannya, yang membuat seluruh halaman gagal dimuat. Sudah diperbaiki dan dicek ulang ke seluruh komponen.
+- **Billing → Orders** tidak lagi error: dua komponen di halaman itu (kartu ringkasan dan komponen halaman utamanya) memakai fungsi terjemahan tanpa menyiapkannya, yang membuat seluruh halaman gagal dimuat. Keduanya sudah diperbaiki dan halaman sudah diuji langsung di browser headless tanpa error.
 
 ## 2026-12-30 - Terjemahan menyeluruh antarmuka
 

@@ -244,6 +244,7 @@ function BillingStats() {
 }
 
 export default ({ server_id }: { server_id?: number }) => {
+    const { t } = useTranslation();
     const hooks = useTableHooks<OrderFilters>();
 
     return !server_id ? (
