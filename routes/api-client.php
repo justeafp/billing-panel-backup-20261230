@@ -101,6 +101,7 @@ Route::prefix('/')->middleware([SuspendedAccount::class])->group(function () {
         Route::get('/orders', [Client\Billing\OrderController::class, 'index']);
         Route::get('/orders/{order:id}', [Client\Billing\OrderController::class, 'view']);
         Route::get('/orders/{order:id}/invoice', [Client\Billing\OrderController::class, 'invoice']);
+        Route::delete('/orders/{order:id}', [Client\Billing\OrderController::class, 'cancel']);
 
         // Billing controllers and services
         Route::post('/stripe/create', [Client\Billing\StripeController::class, 'create']);

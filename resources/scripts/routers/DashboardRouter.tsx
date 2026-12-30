@@ -62,7 +62,7 @@ function DashboardRouter() {
                         />
                     ))}
                 {(user.rootAdmin || user.admin_role_id) && (
-                    <MobileSidebar.Link icon={CogIcon} text={'Admin'} linkTo={'/admin'} />
+                    <MobileSidebar.Link icon={CogIcon} text={t('Admin')} linkTo={'/admin'} />
                 )}
             </MobileSidebar>
             <Sidebar className={'flex-none glass-nav'} $collapsed={collapsed}>
@@ -83,14 +83,14 @@ function DashboardRouter() {
                                 'mt-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] font-header text-lg font-semibold text-neutral-100'
                             }
                         >
-                            {logo ? <img src={logo.toString()} className={'w-6'} alt={'Logo'} /> : 'R'}
+                            <img src={logo?.toString() || '/favicons/logo.svg'} className={'w-6'} alt={'Logo'} />
                         </div>
                     )}
                 </div>
                 <Sidebar.Wrapper>
                     <NavLink to={'/'} end className={'mb-2'}>
                         <ComputerDesktopIcon />
-                        <span>Dashboard</span>
+                        <span>{t('Dashboard')}</span>
                     </NavLink>
                     {routes.account
                         .filter(route => route.name && (!route.condition || route.condition(flags)))
@@ -125,12 +125,12 @@ function DashboardRouter() {
                     {(user.rootAdmin || user.admin_role_id) && (
                         <NavLink to={'/admin'}>
                             <CogIcon />
-                            <span className={collapsed ? 'hidden' : ''}>Settings</span>
+                            <span className={collapsed ? 'hidden' : ''}>{t('Settings')}</span>
                         </NavLink>
                     )}
                     <NavLink to={'/'} onClick={onTriggerLogout}>
                         <ArrowRightStartOnRectangleIcon />
-                        <span className={collapsed ? 'hidden' : ''}>Logout</span>
+                        <span className={collapsed ? 'hidden' : ''}>{t('Logout')}</span>
                     </NavLink>
                 </span>
                 <Sidebar.User>

@@ -14,7 +14,7 @@ import AdminTable, {
 } from '@/elements/AdminTable';
 import CopyOnClick from '@/elements/CopyOnClick';
 import { formatDistanceToNowStrict } from 'date-fns';
-import { getAllOrders, useGetOrders } from '@/api/routes/account/billing/orders';
+import { cancelOrder, getAllOrders, useGetOrders } from '@/api/routes/account/billing/orders';
 import { Context as OrderContext } from '@/api/routes/account/billing/orders/index';
 import { OrderFilters } from '@/api/routes/account/billing/orders/types';
 import { Order } from '@definitions/account/billing';
@@ -24,10 +24,14 @@ import InvoiceIcon from './InvoiceIcon';
 import { Link } from 'react-router-dom';
 import { StatusBadge, TypeLabel } from '@/elements/billing/badges';
 import { ClockIcon, DocumentCurrencyDollarIcon, ServerIcon, WalletIcon } from '@heroicons/react/24/outline';
+import { Button } from '@/elements/button';
+import { useTranslation } from 'react-i18next';
 
 function OrderTable({ server_id }: { server_id?: number }) {
-    const { data: orders, error } = useGetOrders();
-    const { clearFlashes, clearAndAddHttpError } = useFlash();
+    const { t } = useTranslation();
+    const { data: orders, error, mutate } = useGetOrders();
+    const { clearFlashes, clearAndAddHttpError, addFlash } = useFlash();
+    const [cancelling, setCancelling] = useState<number | null>(null);
     const { setPage, setFilters, sort, setSort, sortDirection } = useContext(OrderContext);
 
     const onSearch = (query: string): Promise<void> => {
@@ -55,6 +59,21 @@ function OrderTable({ server_id }: { server_id?: number }) {
         }
     }, []);
 
+    const cancel = (order: Order) => {
+        if (!window.confirm(t('Cancel this order? The payment page will stop working.'))) return;
+
+        setCancelling(order.id);
+        clearFlashes();
+
+        cancelOrder(order.id)
+            .then(() => {
+                addFlash({ key: 'billing:orders', type: 'success', message: t('Order cancelled.') });
+                return mutate();
+            })
+            .catch(error => clearAndAddHttpError({ key: 'billing:orders', error }))
+            .finally(() => setCancelling(null));
+    };
+
     return (
         <AdminTable>
             <ContentWrapper onSearch={onSearch}>
@@ -68,24 +87,25 @@ function OrderTable({ server_id }: { server_id?: number }) {
                                     onClick={() => setSort('id')}
                                 />
                                 <TableHeader
-                                    name={'Total Price'}
+                                    name={t('Total Price')}
                                     direction={sort === 'total' ? (sortDirection ? 1 : 2) : null}
                                     onClick={() => setSort('total')}
                                 />
-                                <TableHeader name={'Description'} />
+                                <TableHeader name={t('Description')} />
                                 <TableHeader
-                                    name={'Created At'}
+                                    name={t('Created At')}
                                     direction={sort === 'created_at' ? (sortDirection ? 1 : 2) : null}
                                     onClick={() => setSort('created_at')}
                                 />
-                                <TableHeader name={'Payment State'} />
+                                <TableHeader name={t('Payment State')} />
                                 <TableHeader
-                                    name={'Order Type'}
+                                    name={t('Order Type')}
                                     direction={sort === 'type' ? (sortDirection ? 1 : 2) : null}
                                     onClick={() => setSort('type')}
                                 />
-                                {!server_id && <TableHeader name={'Active Service'} />}
-                                <TableHeader name={'Invoice'} />
+                                {!server_id && <TableHeader name={t('Active Service')} />}
+                                <TableHeader name={t('Invoice')} />
+                                <TableHeader name={t('Actions')} />
                             </TableHead>
                             <TableBody>
                                 {orders !== undefined &&
@@ -129,6 +149,32 @@ function OrderTable({ server_id }: { server_id?: number }) {
                                             <td className={'px-6 py-4 text-center'}>
                                                 <InvoiceIcon order={order} />
                                             </td>
+                                            <td className={'px-6 py-4'}>
+                                                {order.status === 'pending' ? (
+                                                    <div className={'flex flex-wrap items-center gap-2'}>
+                                                        {order.metadata?.checkout_url && (
+                                                            <a
+                                                                href={order.metadata.checkout_url}
+                                                                target={'_blank'}
+                                                                rel={'noreferrer'}
+                                                            >
+                                                                <Button.Text size={Button.Sizes.Small}>
+                                                                    {t('Continue payment')}
+                                                                </Button.Text>
+                                                            </a>
+                                                        )}
+                                                        <Button.Danger
+                                                            size={Button.Sizes.Small}
+                                                            disabled={cancelling === order.id}
+                                                            onClick={() => cancel(order)}
+                                                        >
+                                                            {t('Cancel')}
+                                                        </Button.Danger>
+                                                    </div>
+                                                ) : (
+                                                    <span className={'text-neutral-500'}>—</span>
+                                                )}
+                                            </td>
                                         </TableRow>
                                     ))}
                             </TableBody>
@@ -169,20 +215,20 @@ function BillingStats() {
         <div className={'grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8'}>
             <StatTile
                 icon={ServerIcon}
-                label={'Active Services'}
+                label={t('Active Services')}
                 value={orders === undefined ? '...' : activeServerIds.size}
             />
             <StatTile
                 icon={WalletIcon}
-                label={'Monthly Recurring'}
+                label={t('Monthly Recurring')}
                 value={orders === undefined ? '...' : <Money value={monthlyRecurring} />}
             />
             <StatTile
                 icon={DocumentCurrencyDollarIcon}
-                label={'Lifetime Spend'}
+                label={t('Lifetime Spend')}
                 value={orders === undefined ? '...' : <Money value={lifetimeSpend} />}
             />
-            <StatTile icon={ClockIcon} label={'Pending Orders'} value={orders === undefined ? '...' : pending} />
+            <StatTile icon={ClockIcon} label={t('Pending Orders')} value={orders === undefined ? '...' : pending} />
         </div>
     );
 }
@@ -192,9 +238,9 @@ export default ({ server_id }: { server_id?: number }) => {
 
     return !server_id ? (
         <PageContentBlock
-            title={'Billing Activity'}
+            title={t('Billing Activity')}
             header
-            description={"View and manage the active and previous subscriptions you've created."}
+            description={t('View and manage the active and previous subscriptions you have created.')}
             showFlashKey={'billing:orders'}
         >
             <BillingStats />

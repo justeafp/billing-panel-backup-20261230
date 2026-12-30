@@ -9,6 +9,7 @@ import Input from '@/elements/Input';
 import InputSpinner from '@/elements/InputSpinner';
 import Spinner from '@/elements/Spinner';
 import classNames from 'classnames';
+import { useTranslation } from 'react-i18next';
 
 export function useTableHooks<T>(
     initialState?: T | (() => T),
@@ -262,6 +263,8 @@ export const Loading = () => {
 };
 
 export const NoItems = ({ className }: { className?: string }) => {
+    const { t } = useTranslation();
+
     return (
         <div css={tw`w-full flex flex-col items-center justify-center py-6 px-8 rounded-b-lg`} className={className}>
             <div css={tw`h-48 flex`}>
@@ -269,7 +272,7 @@ export const NoItems = ({ className }: { className?: string }) => {
             </div>
 
             <p css={tw`text-lg text-neutral-300 text-center font-normal sm:mt-8`}>
-                No items could be found, it&apos;s almost like they are hiding.
+                {t('No items could be found, it is almost like they are hiding.')}
             </p>
         </div>
     );

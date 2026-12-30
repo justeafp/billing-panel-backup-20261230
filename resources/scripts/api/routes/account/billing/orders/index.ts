@@ -26,6 +26,17 @@ export const getAllOrders = (): Promise<Order[]> => {
     });
 };
 
+/**
+ * Cancel an order that is still awaiting payment.
+ */
+export const cancelOrder = (orderId: number): Promise<void> => {
+    return new Promise((resolve, reject) => {
+        http.delete(`/api/client/billing/orders/${orderId}`)
+            .then(() => resolve())
+            .catch(reject);
+    });
+};
+
 const downloadBlob = (data: BlobPart, filename: string) => {
     const url = window.URL.createObjectURL(new Blob([data]));
 

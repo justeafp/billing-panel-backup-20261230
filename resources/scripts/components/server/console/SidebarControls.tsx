@@ -6,12 +6,14 @@ import { ServerContext } from '@/state/server';
 import { PowerAction } from '@server/console/ServerConsoleContainer';
 import { Dialog } from '@/elements/dialog';
 import { PlayIcon, StopIcon, NoSymbolIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from 'react-i18next';
 
 interface PowerButtonProps {
     className?: string;
 }
 
 export default ({ className }: PowerButtonProps) => {
+    const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const status = ServerContext.useStoreState(state => state.status.value);
     const instance = ServerContext.useStoreState(state => state.socket.instance);
@@ -44,11 +46,11 @@ export default ({ className }: PowerButtonProps) => {
                 open={open}
                 hideCloseIcon
                 onClose={() => setOpen(false)}
-                title={'Forcibly Stop Process'}
-                confirm={'Continue'}
+                title={t('Forcibly Stop Process')}
+                confirm={t('Continue')}
                 onConfirmed={onButtonClick.bind(this, 'kill-confirmed')}
             >
-                Forcibly stopping a server can lead to data corruption.
+                {t('Forcibly stopping a server can lead to data corruption.')}
             </Dialog.Confirm>
             <div className={'mx-6'}>
                 <div className={'grid grid-cols-3 gap-4'}>

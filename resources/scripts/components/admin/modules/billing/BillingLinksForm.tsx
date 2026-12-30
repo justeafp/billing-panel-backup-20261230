@@ -25,6 +25,7 @@ const LinksForm = () => {
                     id={'terms'}
                     name={'terms'}
                     label={'Terms of Service URL'}
+                    description={'Use /account/billing/terms for the built-in page, or a full external URL.'}
                     placeholder={settings.links.terms}
                     type={'text'}
                 />
@@ -32,6 +33,7 @@ const LinksForm = () => {
                     id={'privacy'}
                     name={'privacy'}
                     label={'Privacy Policy URL'}
+                    description={'Use /account/billing/privacy for the built-in page, or a full external URL.'}
                     placeholder={settings.links.privacy}
                     type={'text'}
                 />
@@ -71,12 +73,12 @@ export default () => {
         <Formik
             onSubmit={confirm}
             initialValues={{
-                terms: '',
-                privacy: '',
+                terms: settings.links.terms ?? '',
+                privacy: settings.links.privacy ?? '',
             }}
             validationSchema={object().shape({
-                terms: string().url().nullable(),
-                privacy: string().url().nullable(),
+                terms: string().nullable(),
+                privacy: string().nullable(),
             })}
         >
             <LinksForm />

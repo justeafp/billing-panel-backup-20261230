@@ -222,7 +222,7 @@ export default () => {
                                 {t('No locations are available for this plan right now. Please contact support.')}
                             </Alert>
                         ) : (
-                            <div className={'grid gap-3 md:grid-cols-2'} role={'radiogroup'} aria-label={'Location'}>
+                            <div className={'grid gap-3 md:grid-cols-2'} role={'radiogroup'} aria-label={t('Location')}>
                                 {nodes.map(node => (
                                     <NodeBox
                                         key={node.id}
@@ -262,7 +262,7 @@ export default () => {
                                 <div
                                     className={'grid gap-3 md:grid-cols-2'}
                                     role={'radiogroup'}
-                                    aria-label={'Server type'}
+                                    aria-label={t('Server type')}
                                 >
                                     {availableEggs.map(egg => (
                                         <EggBox
@@ -316,17 +316,17 @@ export default () => {
                     </div>
 
                     <ul className={'mt-4 grid grid-cols-2 gap-2 text-xs text-neutral-300'}>
-                        <li className={'rounded-lg glass-inset px-2.5 py-1.5'}>{gib(product.limits.memory)} RAM</li>
-                        <li className={'rounded-lg glass-inset px-2.5 py-1.5'}>{gib(product.limits.disk)} storage</li>
+                        <li className={'rounded-lg glass-inset px-2.5 py-1.5'}>{gib(product.limits.memory)} {t('RAM')}</li>
+                        <li className={'rounded-lg glass-inset px-2.5 py-1.5'}>{gib(product.limits.disk)} {t('storage')}</li>
                         <li className={'rounded-lg glass-inset px-2.5 py-1.5'}>{product.limits.cpu}% CPU</li>
                         <li className={'rounded-lg glass-inset px-2.5 py-1.5'}>
-                            {product.limits.allocation} port{product.limits.allocation === 1 ? '' : 's'}
+                            {product.limits.allocation} {t('port')}
                         </li>
                     </ul>
 
                     <div className={'mt-5 space-y-2 border-t border-white/10 pt-5'}>
                         {!isFree && (
-                            <Line label={`Plan (${cycle})`}>
+                            <Line label={t('Plan ({{cycle}})', { cycle: t(cycle === 'yearly' ? 'Yearly' : 'Monthly') })}>
                                 <Money value={basePrice} />
                             </Line>
                         )}
@@ -334,7 +334,7 @@ export default () => {
                             <Line
                                 label={
                                     <span className={'text-[#53c556]'}>
-                                        Discount <span className={'font-mono text-xs'}>{discountCode.code}</span>
+                                        {t('Discount')}{' '}<span className={'font-mono text-xs'}>{discountCode.code}</span>
                                     </span>
                                 }
                             >
@@ -356,8 +356,7 @@ export default () => {
                         </div>
                         {!isFree && (
                             <p className={'text-xs text-neutral-500'}>
-                                Then <Money value={recurring} /> every {cycle === 'yearly' ? 'year' : 'month'}. Cancel
-                                any time.
+                                {t('Then')} <Money value={recurring} /> {t('every')} {cycle === 'yearly' ? t('year') : t('month')}. {t('Cancel any time.')}
                             </p>
                         )}
                     </div>
@@ -375,19 +374,19 @@ export default () => {
                             className={'mt-0.5'}
                         />
                         <span>
-                            I agree to the{' '}
+                            {t('I agree to the')}{' '}
                             <LegalLink
                                 href={billing.links.terms}
                                 className={'text-theme-primary hover:underline'}
                             >
-                                Terms of Service
+                                {t('Terms of Service')}
                             </LegalLink>{' '}
                             and{' '}
                             <LegalLink
                                 href={billing.links.privacy}
                                 className={'text-theme-primary hover:underline'}
                             >
-                                Privacy Policy
+                                {t('Privacy Policy')}
                             </LegalLink>
                             .
                         </span>
@@ -403,7 +402,7 @@ export default () => {
                                 loading={creatingFree}
                                 disabled={!agreed || !nodeChosen || !eggChosen}
                             >
-                                Create my server
+                                {t('Create my server')}
                             </Button>
                         ) : (
                             <PaymentButton
@@ -416,20 +415,19 @@ export default () => {
                                 disabled={!agreed || !nodeChosen}
                                 label={
                                     <>
-                                        <LockClosedIcon className={'h-4 w-4'} /> Pay <Money value={dueToday} />
+                                        <LockClosedIcon className={'h-4 w-4'} /> {t('Pay')} <Money value={dueToday} />
                                     </>
                                 }
                             />
                         )}
                         {!agreed && (
                             <p className={'mt-2 text-center text-xs text-neutral-500'}>
-                                Accept the terms above to continue.
+                                {t('Accept the terms above to continue.')}
                             </p>
                         )}
                         {!isFree && (
                             <p className={'mt-3 text-center text-xs text-neutral-500'}>
-                                You&apos;ll complete payment securely with Stripe. Your server is deployed as soon as
-                                payment succeeds.
+                                {t('You will be redirected to the secure payment page. Your server is deployed as soon as payment succeeds.')}
                             </p>
                         )}
                     </div>

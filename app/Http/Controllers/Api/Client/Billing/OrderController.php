@@ -55,6 +55,33 @@ class OrderController extends ClientApiController
     }
 
     /**
+     * Cancel an order that has not been paid yet.
+     *
+     * The payment gateway is not called here: an unpaid invoice simply stops
+     * being polled once the order is no longer pending, so a customer who pays
+     * it afterwards is never deployed twice.
+     */
+    public function cancel(Request $request, Order $order)
+    {
+        if ($order->user_id !== $request->user()->id) {
+            throw new DisplayException('You are not authorised to access this resource.');
+        }
+
+        if ($order->status !== Order::STATUS_PENDING) {
+            throw new DisplayException('Only orders that are still awaiting payment can be cancelled.');
+        }
+
+        $order->setStatus(Order::STATUS_EXPIRED);
+
+        Activity::event('user:billing:order.cancel')
+            ->subject($order)
+            ->property('order', $order->id)
+            ->log();
+
+        return $this->returnNoContent();
+    }
+
+    /**
      * Download the generated PDF invoice for this order.
      */
     public function invoice(Request $request, Order $order): StreamedResponse

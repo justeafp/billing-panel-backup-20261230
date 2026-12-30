@@ -56,7 +56,7 @@ const id: Record<string, string> = {
     'Save': 'Simpan',
 
     // Auth
-    'Welcome to :name': 'Selamat datang di :name',
+    'Welcome to {{name}}': 'Selamat datang di {{name}}',
     'Username or Email': 'Username atau Email',
     'Password': 'Kata Sandi',
     'Forgot Password?': 'Lupa Kata Sandi?',
@@ -106,7 +106,6 @@ const id: Record<string, string> = {
     'A username or email must be provided.': 'Username atau email wajib diisi.',
     'Please enter your account password.': 'Masukkan kata sandi akunmu.',
     'Create an Account': 'Buat Akun',
-    'Confirm Password': 'Konfirmasi Kata Sandi',
     'A username must be provided.': 'Username wajib diisi.',
     'You must provide a valid email.': 'Masukkan email yang valid.',
     'Please enter the password confirmation.': 'Masukkan konfirmasi kata sandi.',
@@ -119,7 +118,7 @@ const id: Record<string, string> = {
 
     // Dashboard
     Dashboard: 'Dasbor',
-    'Welcome back, :name': 'Selamat datang kembali, :name',
+    'Welcome back, {{name}}': 'Selamat datang kembali, {{name}}',
     'Panel online': 'Panel online',
     'Your Servers': 'Server Kamu',
     'Other Servers': 'Server Lain',
@@ -132,7 +131,6 @@ const id: Record<string, string> = {
     'Account Information': 'Informasi Akun',
     'Avatar': 'Avatar',
     'Username': 'Username',
-    'Email Address': 'Alamat Email',
     'Account ID': 'ID Akun',
     'Role': 'Peran',
     'Member Since': 'Bergabung Sejak',
@@ -159,7 +157,6 @@ const id: Record<string, string> = {
     'Free': 'Gratis',
     'Monthly': 'Bulanan',
     'Yearly': 'Tahunan',
-    'Checkout': 'Checkout',
     'Back to the store': 'Kembali ke toko',
     'Configure your server': 'Konfigurasi servermu',
     'Where your server will run. Choose the one closest to your players.':
@@ -190,6 +187,155 @@ const id: Record<string, string> = {
     'Type a command...': 'Ketik perintah...',
     'Server is offline.': 'Server sedang offline.',
     'Connecting to server...': 'Menghubungkan ke server...',
+
+    // Dashboard additions
+    'Account Activity': 'Aktivitas Akun',
+    'Deploy your first server': 'Deploy server pertamamu',
+    'Forcibly Stop Process': 'Hentikan Proses Paksa',
+    'No servers could be found.': 'Tidak ada server ditemukan.',
+    'View Options': 'Lihat Opsi',
+    'It looks like you have no servers deployed to your account.':
+        'Sepertinya belum ada server di akunmu.',
+    'With our billing portal, you can configure and purchase a new server plan and choose options like amount of CPU, memory and which game you would like to run.':
+        'Dengan portal tagihan kami, kamu bisa mengatur dan membeli paket server baru serta memilih jumlah CPU, memori, dan game yang ingin dijalankan.',
+    'Think this is a mistake? Please contact our support team.':
+        'Merasa ini keliru? Hubungi tim dukungan kami.',
+
+    // Billing orders
+    'Billing Activity': 'Aktivitas Tagihan',
+    'View and manage the active and previous subscriptions you have created.':
+        'Lihat dan kelola langganan aktif maupun sebelumnya.',
+    'Active Service': 'Layanan Aktif',
+    'Active Services': 'Layanan Aktif',
+    'Monthly Recurring': 'Tagihan Bulanan',
+    'Lifetime Spend': 'Total Pengeluaran',
+    'Pending Orders': 'Pesanan Menunggu',
+    'Invoice': 'Faktur',
+    'Actions': 'Aksi',
+    'Continue payment': 'Lanjutkan pembayaran',
+    'Cancel': 'Batalkan',
+    'Cancel this order? The payment page will stop working.':
+        'Batalkan pesanan ini? Halaman pembayaran tidak akan berlaku lagi.',
+    'Order cancelled.': 'Pesanan dibatalkan.',
+
+    // Store
+    'Store': 'Toko',
+    'Best value': 'Paling hemat',
+    'One per account': 'Satu per akun',
+    'year': 'tahun',
+    'month': 'bulan',
+    'per month': 'per bulan',
+    'save {{percent}}%': 'hemat {{percent}}%',
+    'Save {{percent}}% with yearly billing': 'Hemat {{percent}}% dengan tagihan tahunan',
+    'memory': 'memori',
+    'storage': 'penyimpanan',
+    'Unlimited CPU': 'CPU tanpa batas',
+    '{{cpu}}% CPU ({{cores}} cores)': '{{cpu}}% CPU ({{cores}} core)',
+    'network port': 'port jaringan',
+    'network ports': 'port jaringan',
+    'backup': 'cadangan',
+    'backups': 'cadangan',
+    'database': 'database',
+    'databases': 'database',
+    'Choose plan': 'Pilih paket',
+    'Claim free server': 'Klaim server gratis',
+    'Loading plans': 'Memuat paket',
+    'The store is temporarily unavailable': 'Toko sementara tidak tersedia',
+    'We are finishing some configuration. Please check back shortly.':
+        'Kami sedang menyelesaikan konfigurasi. Silakan cek lagi sebentar lagi.',
+    'Choose your server': 'Pilih servermu',
+    'Pick a game, choose a plan, and your server is deployed the moment payment completes.':
+        'Pilih game, tentukan paket, dan servermu langsung dibuat setelah pembayaran selesai.',
+    'Games': 'Game',
+    'No products are available right now. Please check back soon.':
+        'Belum ada produk tersedia. Silakan cek lagi nanti.',
+    'There are no plans in this category yet.': 'Belum ada paket di kategori ini.',
+    'Prices in {{currency}}.': 'Harga dalam {{currency}}.',
+    'By ordering you agree to our': 'Dengan memesan kamu menyetujui',
+    'Terms of Service': 'Ketentuan Layanan',
+    'Privacy Policy': 'Kebijakan Privasi',
+
+    // Checkout
+    'RAM': 'RAM',
+    'port': 'port',
+    'Plan ({{cycle}})': 'Paket ({{cycle}})',
+    'Discount': 'Diskon',
+    'Then': 'Lalu',
+    'every': 'setiap',
+    'Cancel any time.': 'Bisa dibatalkan kapan saja.',
+    'I agree to the': 'Saya menyetujui',
+    'Create my server': 'Buat serverku',
+    'Pay': 'Bayar',
+    'Accept the terms above to continue.': 'Setujui ketentuan di atas untuk melanjutkan.',
+    'You will be redirected to the secure payment page. Your server is deployed as soon as payment succeeds.':
+        'Kamu akan diarahkan ke halaman pembayaran yang aman. Servermu langsung dibuat setelah pembayaran berhasil.',
+    'A valid node must be selected to continue with your order.':
+        'Pilih lokasi yang valid untuk melanjutkan pesanan.',
+    'An egg must be selected to continue with your order.':
+        'Pilih jenis server untuk melanjutkan pesanan.',
+    'Pay now': 'Bayar sekarang',
+
+    // Server console
+    'Server Name': 'Nama Server',
+    'Server Description': 'Deskripsi Server',
+    'Edit Server Details': 'Edit Detail Server',
+    'Your server has begun the reinstallation process.': 'Servermu sudah mulai dipasang ulang.',
+    'Confirm server reinstallation': 'Konfirmasi pemasangan ulang server',
+    'Yes, reinstall server': 'Ya, pasang ulang server',
+    'Reinstalling your server will stop it, and then re-run the installation script that initially set it up.':
+        'Pemasangan ulang akan menghentikan server, lalu menjalankan lagi skrip instalasi yang pertama kali menyiapkannya.',
+    'Some files may be deleted or modified during this process, please back up your data before continuing.':
+        'Beberapa berkas bisa terhapus atau berubah selama proses ini, cadangkan datamu dulu sebelum lanjut.',
+    'Your server will be stopped and some files may be deleted or modified during this process, are you sure you wish to continue?':
+        'Servermu akan dihentikan dan beberapa berkas bisa terhapus atau berubah. Yakin ingin melanjutkan?',
+    'Reinstall Server': 'Pasang Ulang Server',
+    'Forcibly stopping a server can lead to data corruption.':
+        'Menghentikan server secara paksa bisa menyebabkan data rusak.',
+    'CPU': 'CPU',
+    'Network In': 'Jaringan Masuk',
+    'Network Out': 'Jaringan Keluar',
+    'Inbound': 'Masuk',
+    'Outbound': 'Keluar',
+    'Server Console': 'Konsol Server',
+    'Your server is {{days}} days overdue for renewal. Please renew within {{grace}} days to avoid permanent suspension. Your server files and data will be preserved.':
+        'Servermu terlambat diperpanjang {{days}} hari. Perpanjang dalam {{grace}} hari agar tidak dinonaktifkan permanen. Berkas dan data servermu tetap aman.',
+    'The node of this server is currently under maintenance and all actions are unavailable.':
+        'Node server ini sedang dalam perawatan dan semua tindakan tidak tersedia.',
+    'This server is currently running its installation process and most actions are unavailable.':
+        'Server ini sedang dalam proses instalasi dan sebagian besar tindakan tidak tersedia.',
+    'This server is currently being transferred to another node and all actions are unavailable.':
+        'Server ini sedang dipindahkan ke node lain dan semua tindakan tidak tersedia.',
+    'Installing': 'Memasang',
+    'Transferring': 'Memindahkan',
+    '{{days}} days until renewal': '{{days}} hari lagi diperpanjang',
+    'offline': 'offline',
+    'running': 'berjalan',
+    'starting': 'menyala',
+    'stopping': 'berhenti',
+    'Server': 'Server',
+    'Data': 'Data',
+    'Configuration': 'Konfigurasi',
+    'View as Admin': 'Lihat sebagai Admin',
+    'Return': 'Kembali',
+    'Welcome,': 'Selamat datang,',
+    'Root Admin': 'Admin Utama',
+    'Logout': 'Keluar',
+
+    // Tables and badges
+    'Total Price': 'Total Harga',
+    'Description': 'Deskripsi',
+    'Created At': 'Dibuat Pada',
+    'Payment State': 'Status Pembayaran',
+    'Order Type': 'Jenis Pesanan',
+    'Paid': 'Lunas',
+    'Pending': 'Menunggu',
+    'Processing': 'Diproses',
+    'Failed': 'Gagal',
+    'Expired': 'Kedaluwarsa',
+    'New': 'Baru',
+    'Renewal': 'Perpanjangan',
+    'No items could be found, it is almost like they are hiding.':
+        'Tidak ada data ditemukan, sepertinya sedang bersembunyi.',
 };
 
 export default id;

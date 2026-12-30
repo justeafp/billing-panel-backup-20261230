@@ -134,7 +134,7 @@ function LoginContainer() {
             })}
         >
             {({ isSubmitting, setSubmitting, submitForm }) => (
-                <LoginFormContainer title={t('Welcome to :name', { name: appName })}>
+                <LoginFormContainer title={t('Welcome to {{name}}', { name: appName })}>
                     <Field
                         icon={AtSymbolIcon}
                         type={'text'}

@@ -112,7 +112,7 @@ function ServerRouter() {
                             />
                         ))}
                     {(user.rootAdmin || user.admin_role_id) && (
-                        <MobileSidebar.Link icon={CogIcon} text={'Admin'} linkTo={'/admin'} />
+                        <MobileSidebar.Link icon={CogIcon} text={t('Admin')} linkTo={'/admin'} />
                     )}
                 </MobileSidebar>
                 <Sidebar className={'flex-none glass-nav'} $collapsed={collapsed}>
@@ -126,7 +126,7 @@ function ServerRouter() {
                             <h1 className={'text-2xl text-neutral-50 whitespace-nowrap font-medium'}>{name}</h1>
                         ) : (
                             <img
-                                src={logo?.toString() || 'https://avatars.githubusercontent.com/u/91636558'}
+                                src={logo?.toString() || '/favicons/logo.svg'}
                                 className={'mt-4 w-12'}
                                 alt={'Logo'}
                             />
@@ -135,9 +135,9 @@ function ServerRouter() {
                     <Sidebar.Wrapper className={'mb-auto'}>
                         <NavLink to={'/'} end className={'mb-[18px]'}>
                             <ComputerDesktopIcon />
-                            <span>Dashboard</span>
+                            <span>{t('Dashboard')}</span>
                         </NavLink>
-                        <Sidebar.Section>Server {server?.uuid?.slice(0, 8)}</Sidebar.Section>
+                        <Sidebar.Section>{t('Server')} {server?.uuid?.slice(0, 8)}</Sidebar.Section>
                         {routes.server
                             .filter(
                                 route =>
@@ -163,7 +163,7 @@ function ServerRouter() {
 
                             return (
                                 <Fragment key={category}>
-                                    <Sidebar.Section>{category[0]!.toUpperCase() + category.slice(1)}</Sidebar.Section>
+                                    <Sidebar.Section>{t(category[0]!.toUpperCase() + category.slice(1))}</Sidebar.Section>
                                     {categoryRoutes.map(route => (
                                         <NavLink
                                             to={`/server/${params.id}/${route.path}`.replace(/\/$/, '')}
@@ -180,7 +180,7 @@ function ServerRouter() {
                         {user.rootAdmin && (
                             <NavLink to={`/admin/servers/${server?.internalId}`}>
                                 <ArrowUturnLeftIcon />
-                                <span>View as Admin</span>
+                                <span>{t('View as Admin')}</span>
                             </NavLink>
                         )}
                     </Sidebar.Wrapper>

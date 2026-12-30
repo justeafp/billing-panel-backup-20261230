@@ -147,6 +147,9 @@ class StripeController extends ClientApiController
         $orderMetadata['node_id'] = (string) ($node_id ?? '');
         $orderMetadata['egg_id'] = (string) ($egg_id ?? '');
         $orderMetadata['variables'] = json_encode($request->input('variables') ?? []);
+        // Keep the payment page URL so a customer who closed the tab can resume
+        // the payment from their order history.
+        $orderMetadata['checkout_url'] = $url;
 
         if (config('modules.billing.gateway') === 'qris') {
             // QRIS has no redirect-back flow: the order is completed by the

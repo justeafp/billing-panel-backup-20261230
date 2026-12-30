@@ -6,6 +6,7 @@ import { Product } from '@definitions/account/billing';
 import { createCheckoutSession } from '@/api/routes/account/billing/orders/process';
 import { Alert } from '@/elements/alert';
 import { BillingCycle } from '@/lib/billing';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
     node: number;
@@ -25,6 +26,7 @@ export interface BillingServerVariables {
 }
 
 export default (data: Props) => {
+    const { t } = useTranslation();
     const [loading, setLoading] = useState(false);
     const { clearFlashes, clearAndAddHttpError } = useFlash();
     const eggMissing = data.product.eggId === null && !data.egg;
@@ -56,16 +58,16 @@ export default (data: Props) => {
         <form onSubmit={handleSubmit} className={'relative'}>
             <SpinnerOverlay visible={loading} />
             {isNaN(data.node) ? (
-                <Alert type={'warning'}>A valid node must be selected to continue with your order.</Alert>
+                <Alert type={'warning'}>{t('A valid node must be selected to continue with your order.')}</Alert>
             ) : eggMissing ? (
-                <Alert type={'warning'}>An egg must be selected to continue with your order.</Alert>
+                <Alert type={'warning'}>{t('An egg must be selected to continue with your order.')}</Alert>
             ) : (
                 <Button
                     disabled={isNaN(data.node) || eggMissing || data.disabled}
                     size={Button.Sizes.Large}
                     className={'w-full'}
                 >
-                    {data.label ?? 'Pay now'}
+                    {data.label ?? t('Pay now')}
                 </Button>
             )}
         </form>

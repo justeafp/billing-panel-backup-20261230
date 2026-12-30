@@ -75,12 +75,12 @@ export default () => {
     }, [error]);
 
     return (
-        <PageContentBlock title={t('Welcome to :name', { name })}>
+        <PageContentBlock title={t('Welcome to {{name}}', { name })}>
             <div className={'flex flex-wrap items-end justify-between gap-4 mt-6 mb-8'}>
                 <div>
                     <span className={'r-eyebrow'}>{t('Dashboard')}</span>
                     <h1 className={'mt-2 font-header text-2xl lg:text-[2rem] font-semibold tracking-tight text-neutral-50'}>
-                        {t('Welcome back, :name', { name: user.username })}
+                        {t('Welcome back, {{name}}', { name: user.username })}
                     </h1>
                     <p className={'mt-1 text-sm text-neutral-500'}>
                         {name} &middot; {user.email}
@@ -89,7 +89,7 @@ export default () => {
                 <div className={'flex items-center gap-2 text-xs text-neutral-500'}>
                     <span className={'inline-flex items-center gap-2 rounded-full border border-white/5 bg-white/[0.03] px-3 py-1.5'}>
                         <span className={'h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400/60'} />
-                        t('Panel online')
+                        {t('Panel online')}
                     </span>
                 </div>
             </div>
@@ -133,12 +133,10 @@ export default () => {
                                     <div>
                                         <h1 className={'text-neutral-100 text-xl font-semibold'}>{t('Deploy your first server')}</h1>
                                         <div className={'mt-2 text-sm text-neutral-400 leading-relaxed'}>
-                                            It looks like you have no servers deployed to your account.&nbsp;
+                                            {t('It looks like you have no servers deployed to your account.')}&nbsp;
                                             {billing ? (
                                                 <>
-                                                    With our billing portal, you can configure and purchase a new server
-                                                    plan and choose options like amount of CPU, memory and which game
-                                                    you&apos;d like to run.
+                                                    {t('With our billing portal, you can configure and purchase a new server plan and choose options like amount of CPU, memory and which game you would like to run.')}
                                                     <div className={'mt-4'}>
                                                         <Link to={'/account/billing/order'}>
                                                             <Button className={'font-medium'}>
@@ -149,7 +147,7 @@ export default () => {
                                                     </div>
                                                 </>
                                             ) : (
-                                                <>Think this is a mistake? Please contact our support team.</>
+                                                <>{t('Think this is a mistake? Please contact our support team.')}</>
                                             )}
                                         </div>
                                     </div>

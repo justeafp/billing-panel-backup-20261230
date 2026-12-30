@@ -11,6 +11,15 @@ php artisan rensth:notify-update
 
 Gunakan `--dry-run` untuk melihat payload sebelum dikirim.
 
+## 2026-12-30 - Riwayat pesanan, logo Rensth, dan terjemahan tambahan
+
+- **Riwayat pesanan**: pesanan yang belum dibayar sekarang punya tombol **Lanjutkan pembayaran** (membuka lagi halaman QRIS/pembayaran) dan **Batalkan**. Jadi kalau tab pembayaran tidak sengaja tertutup, kamu bisa kembali dari **Billing → Orders**.
+- Checkout menyimpan tautan halaman pembayaran di pesanan, dan teks "pembayaran dengan Stripe" diganti menjadi halaman pembayaran yang aman (QRIS atau Stripe sesuai konfigurasi).
+- **Dashboard**: memperbaiki teks "Selamat datang kembali, :name" yang muncul mentah. Sekarang nama pengguna benar-benar ditampilkan. Teks "Panel online" yang sebelumnya tampil sebagai kode `t('Panel online')` juga diperbaiki.
+- **Logo**: logo Rensth baru dipasang di sidebar, favicon, dan pengaturan panel (menggantikan avatar GitHub lama).
+- **ToS/Privacy di menu admin**: kolom URL di **Admin → Billing** sekarang menampilkan nilai yang tersimpan, menerima path internal (`/account/billing/terms`, `/account/billing/privacy`) maupun URL eksternal, dan diberi keterangan.
+- Terjemahan Bahasa Indonesia ditambah untuk toko, checkout, ringkasan pesanan, status pesanan, konsol server (grafik, dialog edit/instal ulang, kontrol daya), dashboard, dan navigasi server.
+
 ## 2026-12-30 - Dua bahasa, Resource Guard di menu admin, dan perbaikan konsol
 
 - Panel kini mendukung dua bahasa: **English** dan **Bahasa Indonesia**. Bahasa bisa dipilih di **Account → Language**, atau dibiarkan **Otomatis** mengikuti lokasi IP pengunjung (Cloudflare) dan bahasa browser.

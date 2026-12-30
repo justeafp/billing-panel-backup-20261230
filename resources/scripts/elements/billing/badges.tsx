@@ -1,5 +1,6 @@
 import classNames from 'classnames';
 import type { OrderStatus, OrderType } from '@/api/routes/account/billing/orders/types';
+import { useTranslation } from 'react-i18next';
 
 /*
  * Colours are fixed (not the admin theme colour) so they can be validated for
@@ -29,6 +30,7 @@ export const Dot = ({ color, className }: { color: string; className?: string })
 );
 
 export const StatusBadge = ({ status }: { status: OrderStatus }) => {
+    const { t } = useTranslation();
     const meta = STATUS_META[status] ?? { label: status, color: '#71717a' };
 
     return (
@@ -36,18 +38,19 @@ export const StatusBadge = ({ status }: { status: OrderStatus }) => {
             className={'inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2 py-0.5 text-xs text-neutral-200'}
         >
             <Dot color={meta.color} />
-            {meta.label}
+            {t(meta.label)}
         </span>
     );
 };
 
 export const TypeLabel = ({ type }: { type: OrderType }) => {
+    const { t } = useTranslation();
     const meta = TYPE_META[type] ?? { label: type, color: '#71717a' };
 
     return (
         <span className={'inline-flex items-center gap-1.5 text-xs text-neutral-400'}>
             <Dot color={meta.color} />
-            {meta.label}
+            {t(meta.label)}
         </span>
     );
 };

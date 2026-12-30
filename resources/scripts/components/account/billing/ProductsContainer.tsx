@@ -20,9 +20,10 @@ import type { Category, Product } from '@definitions/account/billing';
 import Money from '@/elements/billing/Money';
 import { BillingCycle, offersYearly, priceFor, yearlySavings } from '@/lib/billing';
 import LegalLink from '@account/legal/LegalLink';
+import { useTranslation } from 'react-i18next';
 
 const gib = (mb: number) => (mb <= 0 ? 'Unlimited' : `${+(mb / 1024).toFixed(1)} GB`);
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The paid product with the lowest price per GB of memory: an honest "best value" marker. */
 function bestValue(products: Product[]): number | null {
@@ -40,6 +41,7 @@ const Spec = ({ icon: Icon, children }: { icon: ComponentType<{ className?: stri
 );
 
 const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: BillingCycle; highlight: boolean }) => {
+    const { t } = useTranslation();
     const yearly = cycle === 'yearly' && offersYearly(product);
     const price = priceFor(product, yearly ? 'yearly' : 'monthly');
     const savings = yearlySavings(product);
@@ -58,7 +60,7 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
                         'absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-theme-primary px-3 py-1 text-xs font-semibold text-white shadow-lg'
                     }
                 >
-                    <SparklesIcon className={'h-3.5 w-3.5'} /> Best value
+                    <SparklesIcon className={'h-3.5 w-3.5'} /> {t('Best value')}
                 </span>
             )}
 
@@ -80,23 +82,23 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
 
             <div className={'mt-6'}>
                 {free ? (
-                    <p className={'text-4xl font-bold tracking-tight text-neutral-50'}>Free</p>
+                    <p className={'text-4xl font-bold tracking-tight text-neutral-50'}>{t('Free')}</p>
                 ) : (
                     <p className={'flex items-baseline gap-1'}>
                         <Money value={price} className={'text-4xl font-bold tracking-tight text-neutral-50'} />
-                        <span className={'text-sm text-neutral-400'}>/{yearly ? 'year' : 'month'}</span>
+                        <span className={'text-sm text-neutral-400'}>/{yearly ? t('year') : t('month')}</span>
                     </p>
                 )}
                 <p className={'mt-1 h-5 text-sm text-neutral-400'}>
                     {free ? (
-                        'One per account'
+                        t('One per account')
                     ) : yearly ? (
                         <>
-                            ≈ <Money value={price / 12} /> per month
-                            {savings > 0 && <span className={'ml-1.5 text-[#53c556]'}>· save {savings}%</span>}
+                            ≈ <Money value={price / 12} /> {t('per month')}
+                            {savings > 0 && <span className={'ml-1.5 text-[#53c556]'}>· {t('save {{percent}}%', { percent: savings })}</span>}
                         </>
                     ) : offersYearly(product) && savings > 0 ? (
-                        <>Save {savings}% with yearly billing</>
+                        <>{t('Save {{percent}}% with yearly billing', { percent: savings })}</>
                     ) : null}
                 </p>
             </div>
@@ -105,23 +107,23 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
                 <Spec icon={ServerIcon}>
                     <span>
                         <strong className={'font-semibold text-neutral-100'}>{gib(product.limits.memory)}</strong>{' '}
-                        memory
+                        {t('memory')}
                     </span>
                 </Spec>
                 <Spec icon={ArchiveBoxIcon}>
                     <span>
-                        <strong className={'font-semibold text-neutral-100'}>{gib(product.limits.disk)}</strong> storage
+                        <strong className={'font-semibold text-neutral-100'}>{gib(product.limits.disk)}</strong> {t('storage')}
                     </span>
                 </Spec>
                 <Spec icon={CpuChipIcon}>
                     {product.limits.cpu <= 0
-                        ? 'Unlimited CPU'
-                        : `${product.limits.cpu}% CPU (${+(product.limits.cpu / 100).toFixed(1)} cores)`}
+                        ? t('Unlimited CPU')
+                        : t('{{cpu}}% CPU ({{cores}} cores)', { cpu: product.limits.cpu, cores: +(product.limits.cpu / 100).toFixed(1) })}
                 </Spec>
-                <Spec icon={GlobeAltIcon}>{plural(product.limits.allocation, 'network port')}</Spec>
-                {product.limits.backup > 0 && <Spec icon={CheckIcon}>{plural(product.limits.backup, 'backup')}</Spec>}
+                <Spec icon={GlobeAltIcon}>{plural(product.limits.allocation, t('network port'), t('network ports'))}</Spec>
+                {product.limits.backup > 0 && <Spec icon={CheckIcon}>{plural(product.limits.backup, t('backup'), t('backups'))}</Spec>}
                 {product.limits.database > 0 && (
-                    <Spec icon={CircleStackIcon}>{plural(product.limits.database, 'database')}</Spec>
+                    <Spec icon={CircleStackIcon}>{plural(product.limits.database, t('database'), t('databases'))}</Spec>
                 )}
             </ul>
 
@@ -129,11 +131,11 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
                 <Link to={`/account/billing/order/${product.id}${yearly ? '?cycle=yearly' : ''}`} className={'block'}>
                     {highlight ? (
                         <Button size={Button.Sizes.Large} className={'w-full'}>
-                            Choose plan
+                            {t('Choose plan')}
                         </Button>
                     ) : (
                         <Button.Text size={Button.Sizes.Large} className={'w-full'}>
-                            {free ? 'Claim free server' : 'Choose plan'}
+                            {free ? t('Claim free server') : t('Choose plan')}
                         </Button.Text>
                     )}
                 </Link>
@@ -142,15 +144,24 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
     );
 };
 
-const SkeletonCards = () => (
-    <div className={'grid animate-pulse gap-6 md:grid-cols-2 xl:grid-cols-3'} aria-busy aria-label={'Loading plans'}>
-        {[0, 1, 2].map(i => (
-            <div key={i} className={'glass h-[26rem] rounded-2xl'} />
-        ))}
-    </div>
-);
+const SkeletonCards = () => {
+    const { t } = useTranslation();
+
+    return (
+        <div
+            className={'grid animate-pulse gap-6 md:grid-cols-2 xl:grid-cols-3'}
+            aria-busy
+            aria-label={t('Loading plans')}
+        >
+            {[0, 1, 2].map(i => (
+                <div key={i} className={'glass h-[26rem] rounded-2xl'} />
+            ))}
+        </div>
+    );
+};
 
 export default () => {
+    const { t } = useTranslation();
     const settings = useStoreState(s => s.everest.data!.billing);
     const [categories, setCategories] = useState<Category[]>();
     const [categoryId, setCategoryId] = useState<string>();
@@ -182,11 +193,11 @@ export default () => {
 
     if (!settings.keys.secret) {
         return (
-            <PageContentBlock title={'Store'}>
+            <PageContentBlock title={t('Store')}>
                 <div className={'glass mx-auto mt-16 max-w-lg rounded-2xl p-8 text-center'}>
-                    <p className={'text-lg font-semibold text-neutral-100'}>The store is temporarily unavailable</p>
+                    <p className={'text-lg font-semibold text-neutral-100'}>{t('The store is temporarily unavailable')}</p>
                     <p className={'mt-2 text-sm text-neutral-400'}>
-                        We&apos;re finishing some configuration. Please check back shortly.
+                        {t('We are finishing some configuration. Please check back shortly.')}
                     </p>
                 </div>
             </PageContentBlock>
@@ -194,19 +205,19 @@ export default () => {
     }
 
     return (
-        <PageContentBlock title={'Store'}>
+        <PageContentBlock title={t('Store')}>
             <header className={'mb-8 mt-4 flex flex-wrap items-end justify-between gap-6'}>
                 <div>
-                    <h1 className={'text-3xl font-bold text-neutral-50 lg:text-4xl'}>Choose your server</h1>
+                    <h1 className={'text-3xl font-bold text-neutral-50 lg:text-4xl'}>{t('Choose your server')}</h1>
                     <p className={'mt-2 max-w-xl text-neutral-400'}>
-                        Pick a game, choose a plan, and your server is deployed the moment payment completes.
+                        {t('Pick a game, choose a plan, and your server is deployed the moment payment completes.')}
                     </p>
                 </div>
                 {anyYearly && (
                     <div
                         className={'glass inline-flex rounded-xl p-1'}
                         role={'radiogroup'}
-                        aria-label={'Billing cycle'}
+                        aria-label={t('Billing cycle')}
                     >
                         {(['monthly', 'yearly'] as const).map(option => (
                             <button
@@ -222,7 +233,7 @@ export default () => {
                                         : 'text-neutral-400 hover:text-neutral-100',
                                 )}
                             >
-                                {option}
+                                {option === 'monthly' ? t('Monthly') : t('Yearly')}
                                 {option === 'yearly' && maxSavings > 0 && (
                                     <span
                                         className={classNames(
@@ -241,11 +252,11 @@ export default () => {
 
             {categories && categories.length === 0 ? (
                 <div className={'glass rounded-2xl p-10 text-center text-neutral-400'}>
-                    No products are available right now. Please check back soon.
+                    {t('No products are available right now. Please check back soon.')}
                 </div>
             ) : (
                 <>
-                    <nav className={'-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1'} aria-label={'Games'}>
+                    <nav className={'-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1'} aria-label={t('Games')}>
                         {(categories ?? []).map(cat => {
                             const active = String(cat.id) === categoryId;
 
@@ -279,7 +290,7 @@ export default () => {
                         <SkeletonCards />
                     ) : current.length === 0 ? (
                         <div className={'glass rounded-2xl p-10 text-center text-neutral-400'}>
-                            There are no plans in this category yet.
+                            {t('There are no plans in this category yet.')}
                         </div>
                     ) : (
                         <div className={'grid gap-6 pt-3 md:grid-cols-2 xl:grid-cols-3'}>
@@ -295,13 +306,13 @@ export default () => {
                     )}
 
                     <p className={'mt-8 text-center text-xs text-neutral-500'}>
-                        Prices in {settings.currency.code.toUpperCase()}. By ordering you agree to our{' '}
+                        {t('Prices in {{currency}}.', { currency: settings.currency.code.toUpperCase() })} {t('By ordering you agree to our')}{' '}
                         <LegalLink href={settings.links.terms} className={'underline hover:text-neutral-300'}>
-                            Terms of Service
+                            {t('Terms of Service')}
                         </LegalLink>{' '}
                         and{' '}
                         <LegalLink href={settings.links.privacy} className={'underline hover:text-neutral-300'}>
-                            Privacy Policy
+                            {t('Privacy Policy')}
                         </LegalLink>
                         .
                     </p>

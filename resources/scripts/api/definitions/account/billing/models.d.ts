@@ -18,7 +18,16 @@ interface Order extends Model {
     status: OrderStatus;
     type: OrderType;
     server_id?: number | null;
-    metadata: { deployment_fee?: number; discount_code?: string; subtotal?: number } | null;
+    metadata: {
+        deployment_fee?: number;
+        discount_code?: string;
+        subtotal?: number;
+        checkout_url?: string;
+        billing_cycle?: string;
+        node_id?: string;
+        egg_id?: string;
+        variables?: string;
+    } | null;
     created_at: Date;
 
     relationships: {

@@ -18,6 +18,7 @@ import { httpErrorToHuman } from '@/api/http';
 import { object, string } from 'yup';
 import Can from '@/elements/Can';
 import ReinstallServerDialog from './ReinstallServerDialog';
+import { useTranslation } from 'react-i18next';
 
 interface Values {
     name: string;
@@ -25,22 +26,23 @@ interface Values {
 }
 
 const RenameServerForm = () => {
+    const { t } = useTranslation();
     const { isSubmitting } = useFormikContext<Values>();
 
     return (
         <>
             <SpinnerOverlay visible={isSubmitting} />
             <Form css={tw`mb-0`}>
-                <Field id={'name'} name={'name'} label={'Server Name'} type={'text'} />
+                <Field id={'name'} name={'name'} label={t('Server Name')} type={'text'} />
                 <div css={tw`mt-6`}>
-                    <Label>Server Description</Label>
+                    <Label>{t('Server Description')}</Label>
                     <FormikFieldWrapper name={'description'}>
                         <FormikField as={Textarea} name={'description'} rows={3} />
                     </FormikFieldWrapper>
                 </div>
                 <div css={tw`mt-6 flex items-center justify-between`}>
                     <ReinstallServerDialog />
-                    <Button type={'submit'}>Save</Button>
+                    <Button type={'submit'}>{t('Save')}</Button>
                 </div>
             </Form>
         </>
@@ -48,6 +50,7 @@ const RenameServerForm = () => {
 };
 
 export default () => {
+    const { t } = useTranslation();
     const [open, setOpen] = useState<boolean>(false);
     const server = ServerContext.useStoreState(state => state.server.data!);
     const setServer = ServerContext.useStoreActions(actions => actions.server.setServer);
@@ -66,7 +69,7 @@ export default () => {
 
     return (
         <>
-            <Dialog open={open} onClose={() => setOpen(false)} title={'Edit Server Details'}>
+            <Dialog open={open} onClose={() => setOpen(false)} title={t('Edit Server Details')}>
                 <Can action={'settings.rename'}>
                     <Formik
                         onSubmit={submit}

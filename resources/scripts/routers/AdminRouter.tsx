@@ -67,7 +67,7 @@ function AdminRouter() {
                         <h1 className={'text-2xl text-neutral-50 whitespace-nowrap font-medium'}>{settings.name}</h1>
                     ) : (
                         <img
-                            src={settings.logo?.toString() || 'https://avatars.githubusercontent.com/u/91636558'}
+                            src={settings.logo?.toString() || '/favicons/logo.svg'}
                             className={'mt-4 w-12'}
                             alt={'Logo'}
                         />
@@ -76,7 +76,7 @@ function AdminRouter() {
                 <Sidebar.Wrapper $admin>
                     <NavLink to="/" className={'mb-[18px]'}>
                         <Sidebar.Icon icon={ArrowUturnLeftIcon} />
-                        <span>Return</span>
+                        <span>{t('Return')}</span>
                     </NavLink>
                     {categories.map(category => {
                         const categoryRoutes = routes.admin.filter(
@@ -90,7 +90,7 @@ function AdminRouter() {
 
                         return (
                             <Fragment key={category}>
-                                <Sidebar.Section>{category[0]!.toUpperCase() + category.slice(1)}</Sidebar.Section>
+                                <Sidebar.Section>{t(category[0]!.toUpperCase() + category.slice(1))}</Sidebar.Section>
                                 {categoryRoutes.map(route => (
                                     <NavLink
                                         to={`/admin/${route.path}`.replace(/\/$/, '')}
@@ -112,9 +112,9 @@ function AdminRouter() {
                     <div className={'flex flex-col ml-3'}>
                         <span className={'font-sans font-normal text-xs text-gray-300 leading-tight select-none'}>
                             <div className={'w-full flex justify-between mb-1'}>
-                                <p className={'text-sm text-gray-400'}>Welcome,</p>
+                                <p className={'text-sm text-gray-400'}>{t('Welcome,')}</p>
                                 <Pill size={'xsmall'} type={'info'}>
-                                    {user.roleName === 'None' ? 'Root Admin' : user.roleName}
+                                    {user.roleName === 'None' ? t('Root Admin') : user.roleName}
                                 </Pill>
                             </div>
                             {user.email}

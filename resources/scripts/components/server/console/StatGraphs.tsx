@@ -11,17 +11,19 @@ import { theme } from 'twin.macro';
 import ChartBlock from '@server/console/ChartBlock';
 import Tooltip from '@/elements/tooltip/Tooltip';
 import { resolveColor } from '@/lib/theme';
+import { useTranslation } from 'react-i18next';
 
 export default () => {
+    const { t } = useTranslation();
     // Chart.js paints to a canvas, which can't resolve CSS variables.
     const primary = resolveColor('primary');
     const status = ServerContext.useStoreState(state => state.status.value);
     const limits = ServerContext.useStoreState(state => state.server.data!.limits);
     const previous = useRef<Record<'tx' | 'rx', number>>({ tx: -1, rx: -1 });
 
-    const cpu = useChartTickLabel('CPU', limits.cpu, '%', 0);
-    const memory = useChartTickLabel('Memory', limits.memory, 'MiB');
-    const network = useChart('Network', {
+    const cpu = useChartTickLabel(t('CPU'), limits.cpu, '%', 0);
+    const memory = useChartTickLabel(t('Memory'), limits.memory, 'MiB');
+    const network = useChart(t('Network'), {
         sets: 2,
         options: {
             scales: {
@@ -37,7 +39,7 @@ export default () => {
         callback(opts, index) {
             return {
                 ...opts,
-                label: !index ? 'Network In' : 'Network Out',
+                label: !index ? t('Network In') : t('Network Out'),
                 borderColor: !index ? theme('colors.cyan.400') : primary,
                 backgroundColor: hexToRgba(!index ? theme('colors.cyan.700') : primary, 0.5),
             };
@@ -71,20 +73,20 @@ export default () => {
 
     return (
         <>
-            <ChartBlock title={'CPU'}>
+            <ChartBlock title={t('CPU')}>
                 <Line {...cpu.props} />
             </ChartBlock>
-            <ChartBlock title={'Memory'}>
+            <ChartBlock title={t('Memory')}>
                 <Line {...memory.props} />
             </ChartBlock>
             <ChartBlock
-                title={'Network'}
+                title={t('Network')}
                 legend={
                     <>
-                        <Tooltip arrow content={'Inbound'}>
+                        <Tooltip arrow content={t('Inbound')}>
                             <CloudArrowDownIcon className={'mr-2 h-4 w-4 text-green-400'} />
                         </Tooltip>
-                        <Tooltip arrow content={'Outbound'}>
+                        <Tooltip arrow content={t('Outbound')}>
                             <CloudArrowUpIcon className={'h-4 w-4 text-cyan-400'} />
                         </Tooltip>
                     </>
