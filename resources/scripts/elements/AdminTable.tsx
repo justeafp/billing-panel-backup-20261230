@@ -41,9 +41,13 @@ export const TableHeader = ({
     onClick?: (e: MouseEvent) => void;
     direction?: number | null;
 }) => {
+    const { t, i18n } = useTranslation();
+
     if (!name) {
         return <th css={tw`px-6 py-2`} />;
     }
+
+    const label = i18n.exists(name) ? t(name) : name;
 
     return (
         <th css={tw`px-6 py-2`} onClick={onClick}>
@@ -51,7 +55,7 @@ export const TableHeader = ({
                 <span
                     css={tw`text-xs font-medium tracking-wider uppercase text-neutral-300 whitespace-nowrap select-none`}
                 >
-                    {name}
+                    {label}
                 </span>
 
                 {direction !== undefined ? (

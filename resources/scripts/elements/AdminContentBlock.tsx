@@ -2,16 +2,20 @@ import type { ReactNode } from 'react';
 import { useEffect } from 'react';
 import tw from 'twin.macro';
 import FlashMessageRender from '@/elements/FlashMessageRender';
+import { useTranslation } from 'react-i18next';
 
 const AdminContentBlock: React.FC<{
     children: ReactNode;
     title?: string;
     showFlashKey?: string;
 }> = ({ children, title, showFlashKey }) => {
+    const { t, i18n } = useTranslation();
+    const pageTitle = title && i18n.exists(title) ? t(title) : title;
+
     useEffect(() => {
-        if (!title) return;
-        document.title = `Admin | ${title}`;
-    }, [title]);
+        if (!pageTitle) return;
+        document.title = `Admin | ${pageTitle}`;
+    }, [pageTitle]);
 
     return (
         <>

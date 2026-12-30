@@ -7,6 +7,7 @@ import { DialogContext, IconPosition, RenderDialogProps } from './';
 import { ArrowUturnLeftIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import classNames from 'classnames';
 import styles from './style.module.css';
+import { useTranslation } from 'react-i18next';
 
 const variants: Variants = {
     open: {
@@ -53,6 +54,9 @@ export default ({
     subDialog,
     size = 'md',
 }: RenderDialogProps) => {
+    const { t, i18n } = useTranslation();
+    const heading = title && i18n.exists(title) ? t(title) : title;
+    const subheading = description && i18n.exists(description) ? t(description) : description;
     const container = useRef<HTMLDivElement>(null);
     const [icon, setIcon] = useState<React.ReactNode>();
     const [footer, setFooter] = useState<React.ReactNode>();
@@ -104,12 +108,12 @@ export default ({
                                                 <div className="flex items-center">
                                                     {iconPosition !== 'container' && icon}
                                                     <div>
-                                                        {title && (
-                                                            <DialogTitle className={styles.title}>{title}</DialogTitle>
+                                                        {heading && (
+                                                            <DialogTitle className={styles.title}>{heading}</DialogTitle>
                                                         )}
-                                                        {description && (
+                                                        {subheading && (
                                                             <p className={'text-gray-400 italic text-sm'}>
-                                                                {description}
+                                                                {subheading}
                                                             </p>
                                                         )}
                                                     </div>

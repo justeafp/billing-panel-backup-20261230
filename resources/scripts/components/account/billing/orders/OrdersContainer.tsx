@@ -59,6 +59,15 @@ function OrderTable({ server_id }: { server_id?: number }) {
         }
     }, []);
 
+    // Keep pending payments fresh: the QRIS poller finishes orders in the background.
+    useEffect(() => {
+        if (!orders?.items.some(order => order.status === 'pending')) return;
+
+        const interval = window.setInterval(() => mutate(), 30000);
+
+        return () => window.clearInterval(interval);
+    }, [orders, mutate]);
+
     const cancel = (order: Order) => {
         if (!window.confirm(t('Cancel this order? The payment page will stop working.'))) return;
 

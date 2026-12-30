@@ -8,6 +8,7 @@ import Label from '@/elements/Label';
 import Input, { Textarea } from '@/elements/Input';
 import InputError from './InputError';
 import Icon, { type IconType } from '@/elements/Icon';
+import { useTranslation } from 'react-i18next';
 
 interface OwnProps {
     name: string;
@@ -44,6 +45,9 @@ const StyledInput = styled(Input)`
 
 const Field = forwardRef<HTMLInputElement, Props>(
     ({ id, name, light = false, label, description, validate, icon, type = 'text', ...props }, ref) => {
+        const { t, i18n } = useTranslation();
+        const fieldLabel = label && i18n.exists(label) ? t(label) : label;
+        const fieldDescription = description && i18n.exists(description) ? t(description) : description;
         return (
             <FormikField name={name} validate={validate}>
                 {({ field, form: { errors, touched } }: FieldProps) => {
@@ -53,9 +57,9 @@ const Field = forwardRef<HTMLInputElement, Props>(
                     if (type === 'checkbox') {
                         return (
                             <div>
-                                {label && (
+                                {fieldLabel && (
                                     <Label htmlFor={id} isLight={light}>
-                                        {label}
+                                        {fieldLabel}
                                     </Label>
                                 )}
                                 <Input
@@ -77,8 +81,8 @@ const Field = forwardRef<HTMLInputElement, Props>(
                                         {(errors[field.name] as string).charAt(0).toUpperCase() +
                                             (errors[field.name] as string).slice(1)}
                                     </p>
-                                ) : description ? (
-                                    <p className="input-help">{description}</p>
+                                ) : fieldDescription ? (
+                                    <p className="input-help">{fieldDescription}</p>
                                 ) : null}
                             </div>
                         );
@@ -86,9 +90,9 @@ const Field = forwardRef<HTMLInputElement, Props>(
 
                     return (
                         <div>
-                            {label && (
+                            {fieldLabel && (
                                 <Label htmlFor={id} isLight={light}>
-                                    {label}
+                                    {fieldLabel}
                                 </Label>
                             )}
 
@@ -108,8 +112,8 @@ const Field = forwardRef<HTMLInputElement, Props>(
                                     {(errors[field.name] as string).charAt(0).toUpperCase() +
                                         (errors[field.name] as string).slice(1)}
                                 </p>
-                            ) : description ? (
-                                <p className="input-help">{description}</p>
+                            ) : fieldDescription ? (
+                                <p className="input-help">{fieldDescription}</p>
                             ) : null}
                         </div>
                     );
@@ -128,18 +132,22 @@ export const TextareaField = forwardRef<HTMLTextAreaElement, TextareaProps>(func
     { id, name, light = false, label, description, validate, className, ...props },
     ref,
 ) {
+    const { t, i18n } = useTranslation();
+    const fieldLabel = label && i18n.exists(label) ? t(label) : label;
+    const fieldDescription = description && i18n.exists(description) ? t(description) : description;
+
     return (
         <FormikField innerRef={ref} name={name} validate={validate}>
             {({ field, form: { errors, touched } }: FieldProps) => (
                 <div className={className}>
-                    {label && (
+                    {fieldLabel && (
                         <Label htmlFor={id} isLight={light}>
-                            {label}
+                            {fieldLabel}
                         </Label>
                     )}
                     <Textarea id={id} {...field} {...props} isLight={light} />
                     <InputError errors={errors} touched={touched} name={field.name}>
-                        {description || null}
+                        {fieldDescription || null}
                     </InputError>
                 </div>
             )}

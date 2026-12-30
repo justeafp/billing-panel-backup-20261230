@@ -11,6 +11,12 @@ php artisan rensth:notify-update
 
 Gunakan `--dry-run` untuk melihat payload sebelum dikirim.
 
+## 2026-12-30 - Terjemahan menyeluruh antarmuka
+
+- Label bersama sekarang otomatis diterjemahkan: judul tombol, judul tabel, judul kotak/konten, dialog, dan form (termasuk yang di area admin). Kamu tidak perlu lagi membuka tiap halaman untuk mencari teks Inggris yang tersisa.
+- Kamus Bahasa Indonesia ditambah ratusan entri (menu admin, database, cadangan, jadwal, berkas, pengguna, peran, API, webhook, dan pengaturan).
+- Riwayat pesanan otomatis diperbarui tiap 30 detik selama ada pesanan yang menunggu pembayaran, jadi status QRIS berubah tanpa memuat ulang halaman.
+
 ## 2026-12-30 - Riwayat pesanan, logo Rensth, dan terjemahan tambahan
 
 - **Riwayat pesanan**: pesanan yang belum dibayar sekarang punya tombol **Lanjutkan pembayaran** (membuka lagi halaman QRIS/pembayaran) dan **Batalkan**. Jadi kalau tab pembayaran tidak sengaja tertutup, kamu bisa kembali dari **Billing → Orders**.

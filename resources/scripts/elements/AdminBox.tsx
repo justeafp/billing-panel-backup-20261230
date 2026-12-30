@@ -7,6 +7,7 @@ import FlashMessageRender from '@/elements/FlashMessageRender';
 import { Status } from '@/plugins/useStatus';
 import classNames from 'classnames';
 import Icon, { type IconType } from '@/elements/Icon';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
     icon?: IconType;
@@ -34,6 +35,9 @@ const AdminBox = ({
     status,
     canDelete,
 }: Props) => {
+    const { t, i18n } = useTranslation();
+    const heading = typeof title === 'string' && i18n.exists(title) ? t(title) : title;
+
     let position = 'right-0';
     if (canDelete) position = 'right-8';
 
@@ -58,13 +62,13 @@ const AdminBox = ({
                 className={'glass-header'}
                 css={tw`flex flex-row items-center px-4 xl:px-5 py-3 transition duration-300`}
             >
-                {typeof title === 'string' ? (
+                {typeof heading === 'string' ? (
                     <p css={tw`font-semibold tracking-wide`}>
                         {icon && <Icon icon={icon} css={tw`mr-2 text-neutral-300`} />}
-                        {title}
+                        {heading}
                     </p>
                 ) : (
-                    title
+                    heading
                 )}
                 {button}
             </div>

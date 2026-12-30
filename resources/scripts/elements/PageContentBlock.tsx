@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import tw from 'twin.macro';
 import ContentContainer from '@/elements/ContentContainer';
 import FlashMessageRender from '@/elements/FlashMessageRender';
+import { useTranslation } from 'react-i18next';
 
 export interface PageContentBlockProps {
     children?: ReactNode;
@@ -15,11 +16,15 @@ export interface PageContentBlockProps {
 }
 
 function PageContentBlock({ title, header, description, showFlashKey, className, children }: PageContentBlockProps) {
+    const { t, i18n } = useTranslation();
+    const pageTitle = title && i18n.exists(title) ? t(title) : title;
+    const pageDescription = description && i18n.exists(description) ? t(description) : description;
+
     useEffect(() => {
-        if (title) {
-            document.title = title;
+        if (pageTitle) {
+            document.title = pageTitle;
         }
-    }, [title]);
+    }, [pageTitle]);
 
     return (
         <>
@@ -28,9 +33,9 @@ function PageContentBlock({ title, header, description, showFlashKey, className,
                 {header && (
                     <div className={'mt-2 mb-8'}>
                         <div className={'font-header text-2xl lg:text-[2rem] font-semibold tracking-tight text-neutral-50'}>
-                            {title}
+                            {pageTitle}
                         </div>
-                        {description && <p className={'text-neutral-400 font-normal text-sm mt-1.5'}>{description}</p>}
+                        {pageDescription && <p className={'text-neutral-400 font-normal text-sm mt-1.5'}>{pageDescription}</p>}
                     </div>
                 )}
                 {children}

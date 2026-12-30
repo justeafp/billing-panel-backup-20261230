@@ -5,9 +5,13 @@ import type { ButtonProps } from '@/elements/button/types';
 import { Options } from '@/elements/button/types';
 import styles from './style.module.css';
 import { ArrowPathIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from 'react-i18next';
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({ children, shape, size, variant, className, loading, icon: Icon, ...rest }, ref) => {
+        const { t, i18n } = useTranslation();
+        const label = typeof children === 'string' && i18n.exists(children) ? t(children) : children;
+
         return (
             <button
                 ref={ref}
@@ -25,7 +29,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {...rest}
                 disabled={loading || rest.disabled}
             >
-                {children}
+                {label}
                 {Icon && <Icon className={'w-4 h-4'} />}
                 {loading && <ArrowPathIcon className={'w-4 h-4 animate-spin'} />}
             </button>
