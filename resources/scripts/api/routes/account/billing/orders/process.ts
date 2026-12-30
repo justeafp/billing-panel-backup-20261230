@@ -12,6 +12,7 @@ export const createCheckoutSession = (
     discount_code?: string,
     egg_id?: number,
     billing_cycle?: BillingCycle,
+    payment_method?: 'qris' | 'rcoin',
 ): Promise<string> => {
     return new Promise((resolve, reject) => {
         http.post(`/api/client/billing/stripe/create`, {
@@ -22,6 +23,7 @@ export const createCheckoutSession = (
             discount_code,
             egg_id,
             billing_cycle,
+            payment_method,
         })
             .then(({ data }) => resolve(data))
             .catch(reject);

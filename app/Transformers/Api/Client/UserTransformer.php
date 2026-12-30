@@ -28,6 +28,7 @@ class UserTransformer extends Transformer
             'email' => $model->email,
             'image' => $model->avatar_url,
             '2fa_enabled' => $model->use_totp,
+            'rcoin_balance' => (float) $model->rcoin_balance,
             'created_at' => $model->created_at->toIso8601String(),
         ];
     }

@@ -108,6 +108,10 @@ Route::prefix('/')->middleware([SuspendedAccount::class])->group(function () {
         Route::post('/stripe/process', [Client\Billing\StripeController::class, 'process']);
 
         Route::post('/free/process', [Client\Billing\FreeProductController::class, 'process']);
+
+        // Rcoin wallet: balance, top-ups and history
+        Route::get('/rcoin', [Client\Billing\RcoinController::class, 'index']);
+        Route::post('/rcoin/topup', [Client\Billing\RcoinController::class, 'topup']);
     });
 
     /*

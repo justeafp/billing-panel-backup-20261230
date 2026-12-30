@@ -27,6 +27,7 @@ class AccountTransformer extends Transformer
             'email' => $model->email,
             'language' => $model->language,
             'avatar_url' => $model->avatar_url,
+            'rcoin_balance' => (float) $model->rcoin_balance,
         ];
     }
 }

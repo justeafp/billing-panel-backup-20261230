@@ -15,7 +15,9 @@ use Everest\Exceptions\DisplayException;
 use Everest\Models\Billing\DiscountCode;
 use Everest\Models\Billing\BillingException;
 use Everest\Services\Billing\PaymentService;
+use Everest\Services\Billing\RcoinService;
 use Everest\Services\Billing\UpgradeService;
+use Everest\Models\Billing\RcoinTransaction;
 use Everest\Services\Billing\DiscountService;
 use Everest\Services\Billing\CreateOrderService;
 use Everest\Services\Billing\QrisPaymentService;
@@ -44,6 +46,7 @@ class StripeController extends ClientApiController
         private ServerDeploymentService $deploymentService,
         private QrisPaymentService $qrisPaymentService,
         private OrderFulfillmentService $fulfillmentService,
+        private RcoinService $rcoinService,
     ) {
         parent::__construct();
 
@@ -147,9 +150,12 @@ class StripeController extends ClientApiController
         $orderMetadata['node_id'] = (string) ($node_id ?? '');
         $orderMetadata['egg_id'] = (string) ($egg_id ?? '');
         $orderMetadata['variables'] = json_encode($request->input('variables') ?? []);
-        // Keep the payment page URL so a customer who closed the tab can resume
-        // the payment from their order history.
-        $orderMetadata['checkout_url'] = $url;
+
+        // Paying from the Rcoin wallet skips the payment gateway entirely: the
+        // balance is charged and the server is deployed or renewed immediately.
+        if ($request->input('payment_method') === 'rcoin') {
+            return $this->payWithRcoin($request, $product, $server, $order_type, $price, $deploymentFee, $orderMetadata);
+        }
 
         if (config('modules.billing.gateway') === 'qris') {
             // QRIS has no redirect-back flow: the order is completed by the
@@ -167,6 +173,10 @@ class StripeController extends ClientApiController
             $url = $transaction->url;
         }
 
+        // Keep the payment page URL so a customer who closed the tab can resume
+        // the payment from their order history.
+        $orderMetadata['checkout_url'] = $url;
+
         $order = $this->orderService->create(
             $transactionId,
             $request->user(),
@@ -182,6 +192,81 @@ class StripeController extends ClientApiController
         }
 
         return $url;
+    }
+
+    /**
+     * Charge an order to the Rcoin wallet and deploy, renew or upgrade the server
+     * right away. Returns the page the customer lands on afterwards.
+     */
+    private function payWithRcoin(
+        CreateStripePaymentRequest $request,
+        Product $product,
+        ?Server $server,
+        string $orderType,
+        float $price,
+        float $deploymentFee,
+        array $orderMetadata
+    ): string {
+        $user = $request->user();
+        $total = round($price + $deploymentFee, 2);
+
+        $this->rcoinService->debit(
+            $user,
+            $total,
+            RcoinTransaction::TYPE_PURCHASE,
+            'Pembelian ' . $product->name,
+            null,
+            ['product_id' => $product->id, 'server_id' => $server?->id]
+        );
+
+        $orderMetadata['payment_method'] = 'rcoin';
+
+        $order = $this->orderService->create(
+            null,
+            $user,
+            $product,
+            Order::STATUS_PROCESSING,
+            $orderType,
+            $price,
+            $orderMetadata
+        );
+
+        if ($server) {
+            $order->assignServer($server);
+        }
+
+        try {
+            $this->fulfillmentService->fulfill($order, $user, [
+                'node_id' => (string) ($orderMetadata['node_id'] ?? ''),
+                'egg_id' => (string) ($orderMetadata['egg_id'] ?? ''),
+                'variables' => $orderMetadata['variables'] ?? '[]',
+            ]);
+        } catch (\Throwable $exception) {
+            // Nothing was delivered, so give the Rcoin back.
+            $this->rcoinService->credit(
+                $user,
+                $total,
+                RcoinTransaction::TYPE_REFUND,
+                'Refund ' . $product->name,
+                'order:' . $order->id
+            );
+
+            throw $exception;
+        }
+
+        $code = $orderMetadata['discount_code'] ?? null;
+
+        if ($code) {
+            DB::transaction(function () use ($code) {
+                $discount = DiscountCode::query()->where('code', $code)->lockForUpdate()->first();
+
+                if ($discount && $discount->isValid()) {
+                    $discount->use();
+                }
+            });
+        }
+
+        return '/account/billing/orders';
     }
 
     /**

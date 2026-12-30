@@ -218,6 +218,28 @@ const id: Record<string, string> = {
         'Batalkan pesanan ini? Halaman pembayaran tidak akan berlaku lagi.',
     'Order cancelled.': 'Pesanan dibatalkan.',
 
+    // Rcoin wallet
+    Rcoin: 'Rcoin',
+    'Rcoin wallet': 'Dompet Rcoin',
+    'Search menu…': 'Cari menu…',
+    'Top up once, then create, run and renew servers straight from your balance.':
+        'Top up sekali, lalu buat, jalankan, dan perpanjang server langsung dari saldo.',
+    'Current balance': 'Saldo saat ini',
+    'Servers are charged per hour from this balance (Rp3.000 per GB per month = about Rp4,17 per hour for 1 GB).':
+        'Server ditagih per jam dari saldo ini (Rp3.000 per GB per bulan = sekitar Rp4,17 per jam untuk 1 GB).',
+    'Top-up waiting for payment': 'Top-up menunggu pembayaran',
+    'Top up Rcoin': 'Top up Rcoin',
+    'Minimum': 'Minimal',
+    'Create top-up invoice': 'Buat invoice top-up',
+    'Top-up invoice created. Finish the payment to add Rcoin.':
+        'Invoice top-up dibuat. Selesaikan pembayaran untuk menambah Rcoin.',
+    'Balance history': 'Riwayat saldo',
+    'No Rcoin activity yet.': 'Belum ada aktivitas Rcoin.',
+    'Browse plans': 'Lihat paket',
+    'Pay with Rcoin': 'Bayar dengan Rcoin',
+    'Rcoin balance': 'Saldo Rcoin',
+    'Top up': 'Top up',
+
     // Store
     'Store': 'Toko',
     'Best value': 'Paling hemat',

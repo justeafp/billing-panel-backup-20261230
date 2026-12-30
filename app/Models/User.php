@@ -155,6 +155,7 @@ class User extends Model implements
         'root_admin' => 'boolean',
         'use_totp' => 'boolean',
         'gravatar' => 'boolean',
+        'rcoin_balance' => 'float',
         'totp_authenticated_at' => 'datetime',
     ];
 

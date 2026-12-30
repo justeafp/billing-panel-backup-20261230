@@ -15,7 +15,8 @@ import { getTransitionKey } from './routes/utils';
 import Spinner from '@/elements/Spinner';
 import { NotFound } from '@/elements/ScreenBlock';
 import { PuzzlePieceIcon, ArrowUturnLeftIcon } from '@heroicons/react/24/outline';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import PageTransition from '@/elements/transitions/PageTransition';
 import { useTranslation } from 'react-i18next';
 
@@ -30,6 +31,10 @@ function AdminRouter() {
 
     const categories = ['general', 'modules', 'management', 'services'] as const;
     const [collapsed, setCollapsed] = usePersistedState<boolean>(`sidebar_admin_${user.uuid}`, false);
+    const [query, setQuery] = useState('');
+
+    const matchesQuery = (name?: string): boolean =>
+        !query.trim() || (!!name && t(name).toLowerCase().includes(query.trim().toLowerCase()));
 
     const canAccess = (route: (typeof routes.admin)[number]): boolean =>
         hasAdminPermission(adminPermissions, route.permission);
@@ -78,13 +83,29 @@ function AdminRouter() {
                         <Sidebar.Icon icon={ArrowUturnLeftIcon} />
                         <span>{t('Return')}</span>
                     </NavLink>
+                    {!collapsed && (
+                        <label className={'relative mx-3 mb-3 block'}>
+                            <MagnifyingGlassIcon
+                                className={'pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500'}
+                            />
+                            <input
+                                value={query}
+                                onChange={event => setQuery(event.target.value)}
+                                placeholder={t('Search menu…')}
+                                className={
+                                    'w-full rounded-lg border border-white/10 bg-white/5 py-1.5 pl-8 pr-3 text-xs text-neutral-200 placeholder:text-neutral-600 transition-colors focus:border-theme-primary/50 focus:outline-none'
+                                }
+                            />
+                        </label>
+                    )}
                     {categories.map(category => {
                         const categoryRoutes = routes.admin.filter(
                             route =>
                                 route.category === category &&
                                 route.name &&
                                 (!route.condition || route.condition({ activityEnabled })) &&
-                                canAccess(route),
+                                canAccess(route) &&
+                                matchesQuery(route.name),
                         );
                         if (categoryRoutes.length === 0) return null;
 

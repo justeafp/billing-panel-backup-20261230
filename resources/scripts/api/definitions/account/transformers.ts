@@ -59,6 +59,7 @@ export default class Transformers {
             email: attributes.email,
             image: attributes.image,
             twoFactorEnabled: attributes['2fa_enabled'],
+            rcoinBalance: Number(attributes.rcoin_balance ?? 0),
             permissions: attributes.permissions || [],
             createdAt: new Date(attributes.created_at),
             can(permission): boolean {

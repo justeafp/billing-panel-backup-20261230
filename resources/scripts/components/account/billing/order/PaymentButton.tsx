@@ -18,6 +18,8 @@ interface Props {
     /** Extra condition that must be met before paying, e.g. accepting the terms. */
     disabled?: boolean;
     label?: ReactNode;
+    /** qris opens the payment page, rcoin charges the wallet balance. */
+    method?: 'qris' | 'rcoin';
 }
 
 export interface BillingServerVariables {
@@ -46,6 +48,7 @@ export default (data: Props) => {
             data.discount_code,
             data.egg,
             data.billingCycle,
+            data.method,
         )
             .then(url => {
                 window.location.assign(url);

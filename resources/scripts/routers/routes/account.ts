@@ -11,6 +11,7 @@ const ViewTicketContainer = lazy(() => import('@account/tickets/view/ViewTicketC
 const ProductsContainer = lazy(() => import('@account/billing/ProductsContainer'));
 const OrderContainer = lazy(() => import('@account/billing/order/OrderContainer'));
 const OrdersContainer = lazy(() => import('@account/billing/orders/OrdersContainer'));
+const WalletContainer = lazy(() => import('@account/billing/rcoin/WalletContainer'));
 const Processing = lazy(() => import('@account/billing/order/summary/Processing'));
 const Success = lazy(() => import('@account/billing/order/summary/Success'));
 const Cancel = lazy(() => import('@account/billing/order/summary/Cancel'));
@@ -57,6 +58,11 @@ const account: RouteDefinition[] = [
     route('billing/orders', OrdersContainer, {
         name: 'Orders',
         icon: Icon.ClipboardDocumentListIcon,
+        condition: flags => flags.billing.enabled,
+    }),
+    route('billing/rcoin', WalletContainer, {
+        name: 'Rcoin',
+        icon: Icon.WalletIcon,
         condition: flags => flags.billing.enabled,
     }),
     route('billing/processing', Processing),

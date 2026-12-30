@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import classNames from 'classnames';
-import { ArrowLeftIcon, LockClosedIcon, ShoppingBagIcon } from '@heroicons/react/24/outline';
+import { ArrowLeftIcon, LockClosedIcon, ShoppingBagIcon, WalletIcon } from '@heroicons/react/24/outline';
 import { CheckIcon } from '@heroicons/react/20/solid';
 import Spinner from '@/elements/Spinner';
 import PageContentBlock from '@/elements/PageContentBlock';
@@ -14,6 +14,7 @@ import useFlash from '@/plugins/useFlash';
 import { EggVariable } from '@definitions/server';
 import { DiscountCode, Product, type Node, type Egg } from '@definitions/account/billing';
 import { getProduct, getProductEggs, getProductVariables, getViableNodes } from '@/api/routes/account/billing/products';
+import { getRcoinWallet } from '@/api/routes/account/billing/rcoin';
 import { processFreeCheckoutSession } from '@/api/routes/account/billing/orders/process';
 import Money from '@/elements/billing/Money';
 import BillingCycleSelector from '@/elements/billing/BillingCycleSelector';
@@ -99,6 +100,7 @@ export default () => {
     );
     const [agreed, setAgreed] = useState(false);
     const [creatingFree, setCreatingFree] = useState(false);
+    const [rcoinBalance, setRcoinBalance] = useState<number>(0);
 
     const needsEggSelection = product?.eggId === null;
     const resolvedEggId = product?.eggId ?? selectedEgg;
@@ -125,6 +127,12 @@ export default () => {
 
         fetchData();
     }, [params.id]);
+
+    useEffect(() => {
+        getRcoinWallet()
+            .then(wallet => setRcoinBalance(wallet.balance))
+            .catch(() => setRcoinBalance(0));
+    }, []);
 
     useEffect(() => {
         clearFlashes(FLASH_KEY);
@@ -419,6 +427,41 @@ export default () => {
                                     </>
                                 }
                             />
+                        )}
+                        {!isFree && (
+                            <div className={'mt-3'}>
+                                {rcoinBalance >= dueToday ? (
+                                    <PaymentButton
+                                        node={selectedNode}
+                                        product={product}
+                                        vars={vars}
+                                        discount_code={discountCode?.code}
+                                        egg={resolvedEggId}
+                                        billingCycle={cycle}
+                                        method={'rcoin'}
+                                        disabled={!agreed || !nodeChosen}
+                                        label={
+                                            <>
+                                                <WalletIcon className={'h-4 w-4'} /> {t('Pay with Rcoin')} ·{' '}
+                                                <Money value={rcoinBalance} />
+                                            </>
+                                        }
+                                    />
+                                ) : (
+                                    <Link
+                                        to={'/account/billing/rcoin'}
+                                        className={
+                                            'flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-2.5 text-xs text-neutral-300 transition-colors hover:border-white/20'
+                                        }
+                                    >
+                                        <span className={'flex items-center gap-1.5'}>
+                                            <WalletIcon className={'h-4 w-4'} /> {t('Rcoin balance')}:{' '}
+                                            <Money value={rcoinBalance} />
+                                        </span>
+                                        <span className={'font-medium text-theme-primary'}>{t('Top up')} →</span>
+                                    </Link>
+                                )}
+                            </div>
                         )}
                         {!agreed && (
                             <p className={'mt-2 text-center text-xs text-neutral-500'}>

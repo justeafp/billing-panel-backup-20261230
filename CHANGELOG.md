@@ -11,6 +11,15 @@ php artisan rensth:notify-update
 
 Gunakan `--dry-run` untuk melihat payload sebelum dikirim.
 
+## 2026-12-30 - Dompet Rcoin, billing per jam, dan perbaikan checkout
+
+- **Dompet Rcoin**: setiap akun sekarang punya saldo Rcoin yang bisa di-top up lewat QRIS (minimal Rp1.000) di menu **Billing → Rcoin**. Saldo dipakai untuk membuat server baru, memperpanjang, dan membayar tagihan per jam.
+- **Billing per jam**: server aktif ditagih tiap jam dari saldo (harga bulanan ÷ 720 jam, jadi paket Rp3.000/bulan = Rp4,17/jam untuk 1 GB). Masa aktif server otomatis diperpanjang selama saldo cukup; kalau saldo habis, server disuspend sampai di-top up. Berlaku untuk semua produk.
+- Checkout sekarang punya tombol **Bayar dengan Rcoin** di samping pembayaran QRIS jika saldo mencukupi; kalau belum, muncul tautan cepat ke halaman top up.
+- Riwayat saldo menampilkan setiap top up, pembelian, perpanjangan, dan potongan per jam.
+- **Perbaikan checkout**: membuat pesanan QRIS tidak lagi gagal dengan "unexpected error" karena variabel halaman pembayaran dipakai sebelum diisi.
+- Menu admin sekarang punya kotak pencarian untuk menyaring menu dengan cepat.
+
 ## 2026-12-30 - Diskon persen per produk dan perbaikan statistik server
 
 - Form **create/edit produk** di **Admin → Billing → Categories** sekarang punya kolom **Discount (%)** (0-99). Diskon otomatis berlaku ke harga bulanan dan tahunan, dengan pratinjau harga setelah diskon.

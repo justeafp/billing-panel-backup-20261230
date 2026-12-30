@@ -11,6 +11,7 @@ use Everest\Console\Commands\AutoUpdateCommand;
 use Everest\Console\Commands\Billing\CleanupOrdersCommand;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Everest\Console\Commands\Billing\GenerateInvoicesCommand;
+use Everest\Console\Commands\Billing\ChargeRcoinServersCommand;
 use Everest\Console\Commands\Billing\ProcessQrisPaymentsCommand;
 use Everest\Console\Commands\ResourceGuardCommand;
 use Everest\Console\Commands\Schedule\ProcessRunnableCommand;
@@ -68,6 +69,9 @@ class Kernel extends ConsoleKernel
         }
 
         if (config('modules.billing.enabled')) {
+            // Rcoin is a prepaid wallet: charge each active server per hour and
+            // extend its paid-until date while the balance covers it.
+            $schedule->command(ChargeRcoinServersCommand::class)->hourly()->withoutOverlapping();
             $schedule->command(CleanupOrdersCommand::class)->daily();
             $schedule->command(SuspendBillableServersCommand::class)->daily();
             $schedule->command(CalculateOrderThreatIndexCommand::class)->everyFiveMinutes();

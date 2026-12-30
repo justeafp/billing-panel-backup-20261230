@@ -8,6 +8,7 @@ interface User extends Model {
     email: string;
     image: string;
     twoFactorEnabled: boolean;
+    rcoinBalance: number;
     createdAt: Date;
     permissions: SubuserPermission[];
     can(permission: SubuserPermission): boolean;

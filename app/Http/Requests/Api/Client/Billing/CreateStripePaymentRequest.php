@@ -19,6 +19,7 @@ class CreateStripePaymentRequest extends ClientApiRequest
             'variables.*.value' => 'nullable|string',
             'discount_code' => 'nullable|string|exists:discount_codes,code',
             'billing_cycle' => 'nullable|string|in:monthly,yearly',
+            'payment_method' => 'nullable|string|in:qris,stripe,rcoin',
         ];
     }
 }
