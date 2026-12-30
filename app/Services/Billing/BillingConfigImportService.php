@@ -77,6 +77,7 @@ class BillingConfigImportService
                 'icon' => $product['icon'] ?? null,
                 'price' => (float) $product['price'],
                 'yearly_price' => isset($product['yearly_price']) ? (float) $product['yearly_price'] : null,
+                'discount_percent' => (float) ($product['discount_percent'] ?? 0),
                 'description' => $product['description'] ?? null,
                 'cpu_limit' => (int) $product['cpu_limit'],
                 'memory_limit' => (int) $product['memory_limit'],

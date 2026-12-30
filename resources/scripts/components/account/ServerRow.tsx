@@ -23,6 +23,7 @@ import {
     IdentificationIcon,
 } from '@heroicons/react/24/outline';
 import Icon, { type IconType } from '@/elements/Icon';
+import { bytesToString, mbToBytes } from '@/lib/formatters';
 
 export function statusToColor(state?: ServerPowerState): string {
     switch (state) {
@@ -91,11 +92,15 @@ const StatusDot = ({ state }: { state?: ServerPowerState }) => {
 /** Resource bar with animated fill */
 const ResourceBar = ({
     value,
+    text,
+    limit,
     icon,
     label,
     colorClass,
 }: {
     value: number;
+    text: string;
+    limit?: string | null;
     icon: IconType;
     label: string;
     colorClass: string;
@@ -116,7 +121,8 @@ const ResourceBar = ({
                         clamped >= 90 ? 'text-red-400' : clamped >= 70 ? 'text-amber-400' : 'text-gray-200',
                     )}
                 >
-                    {clamped.toFixed(0)}%
+                    {text}
+                    {limit && <span className={'ml-1 text-[70%] font-normal text-gray-500'}>/ {limit}</span>}
                 </span>
             </div>
             <div className={'h-1.5 w-full rounded-full bg-white/10 overflow-hidden'}>
@@ -176,14 +182,15 @@ export default ({
         };
     }, [isSuspended]);
 
-    const cpuUsed =
-        server.limits.cpu === 0
-            ? (stats?.cpuUsagePercent ?? 0)
-            : (stats?.cpuUsagePercent ?? 0) / (server.limits.cpu / 100);
-    const memoryUsed =
-        server.limits.memory > 0
-            ? ((stats?.memoryUsageInBytes ?? 0) / 1024 / 1024 / server.limits.memory) * 100
-            : 0;
+    const cpuPercent = stats?.cpuUsagePercent ?? 0;
+    const cpuLimit = server.limits.cpu;
+    const memoryBytes = stats?.memoryUsageInBytes ?? 0;
+    const memoryLimit = server.limits.memory;
+
+    // The bar fills against the plan limit, but the number shows real usage so it
+    // matches the figures on the server console instead of being pinned at 100%.
+    const cpuBar = cpuLimit > 0 ? (cpuPercent / cpuLimit) * 100 : cpuPercent;
+    const memoryBar = memoryLimit > 0 ? (memoryBytes / 1024 / 1024 / memoryLimit) * 100 : memoryBytes / 1024 / 1024;
 
     const powerState: ServerPowerState | undefined = stats?.status;
     const isOfflineOrSuspended = !!server.status || stats?.status === 'offline';
@@ -350,13 +357,17 @@ export default ({
                             }
                         >
                             <ResourceBar
-                                value={Number(cpuUsed?.toFixed(1) ?? 0)}
+                                value={cpuBar}
+                                text={`${cpuPercent.toFixed(1)}%`}
+                                limit={cpuLimit > 0 ? `${cpuLimit}%` : null}
                                 icon={CpuChipIcon}
                                 label={'CPU'}
                                 colorClass={'bg-white/50'}
                             />
                             <ResourceBar
-                                value={Number(memoryUsed.toFixed(1))}
+                                value={memoryBar}
+                                text={bytesToString(memoryBytes)}
+                                limit={memoryLimit > 0 ? bytesToString(mbToBytes(memoryLimit)) : null}
                                 icon={RectangleStackIcon}
                                 label={'Memory'}
                                 colorClass={'bg-white/50'}

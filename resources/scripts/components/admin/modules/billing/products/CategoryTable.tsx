@@ -17,6 +17,7 @@ import AdminTable, {
 import { Button } from '@/elements/button';
 import useFlash from '@/plugins/useFlash';
 import { Dot, SectionHeader, useMoney } from '@admin/modules/billing/shared';
+import { applyDiscount } from '@/lib/billing';
 import { CategoryActions } from './CatalogueActions';
 
 const cell = 'px-6 py-3 text-sm';
@@ -84,7 +85,7 @@ function CategoryTable() {
                                 <TableBody>
                                     {categories?.items.map(category => {
                                         const products = category.relationships.products ?? [];
-                                        const prices = products.map(product => product.price);
+                                        const prices = products.map(product => applyDiscount(product, product.price));
                                         const yearly = products.some(product => (product.yearlyPrice ?? 0) > 0);
                                         const min = prices.length ? Math.min(...prices) : null;
                                         const max = prices.length ? Math.max(...prices) : null;

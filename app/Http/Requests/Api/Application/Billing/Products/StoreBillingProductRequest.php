@@ -14,6 +14,7 @@ class StoreBillingProductRequest extends ApplicationApiRequest
             'icon' => 'nullable|string|min:3|max:300',
             'price' => 'required|numeric|min:0',
             'yearly_price' => 'nullable|numeric|gt:0',
+            'discount_percent' => 'nullable|numeric|min:0|max:99',
             'description' => 'nullable|string|max:300',
             'limits' => 'required|array',
             'limits.cpu' => 'required|integer|min:0',

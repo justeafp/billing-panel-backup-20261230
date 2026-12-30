@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $icon
  * @property float $price
  * @property float|null $yearly_price
+ * @property float $discount_percent
  * @property string $description
  * @property int $cpu_limit
  * @property int $memory_limit
@@ -53,7 +54,7 @@ class Product extends Model
      */
     protected $fillable = [
         'uuid', 'category_uuid',
-        'name', 'icon', 'price', 'yearly_price', 'description',
+        'name', 'icon', 'price', 'yearly_price', 'discount_percent', 'description',
         'cpu_limit', 'memory_limit', 'disk_limit',
         'backup_limit', 'database_limit', 'allocation_limit',
     ];
@@ -64,6 +65,7 @@ class Product extends Model
     protected $casts = [
         'price' => 'float',
         'yearly_price' => 'float',
+        'discount_percent' => 'float',
         'cpu_limit' => 'integer',
         'memory_limit' => 'integer',
         'disk_limit' => 'integer',
@@ -80,6 +82,7 @@ class Product extends Model
         'icon' => 'nullable|string|min:3|max:300',
         'price' => 'required',
         'yearly_price' => 'nullable|numeric|gt:0',
+        'discount_percent' => 'nullable|numeric|min:0|max:99',
         'description' => 'nullable|string|max:300',
 
         'cpu_limit' => 'required|integer',
@@ -126,11 +129,30 @@ class Product extends Model
      */
     public function priceFor(string $cycle): ?float
     {
-        return match ($cycle) {
+        $price = match ($cycle) {
             self::CYCLE_MONTHLY => (float) $this->price,
             self::CYCLE_YEARLY => $this->offersYearly() ? (float) $this->yearly_price : null,
             default => null,
         };
+
+        return is_null($price) ? null : $this->applyDiscount($price);
+    }
+
+    /**
+     * The product's percentage discount, clamped to a range the payment gateway
+     * can still charge (a 100% discount would produce a zero-value invoice).
+     */
+    public function discountPercent(): float
+    {
+        return max(0, min(99, (float) ($this->discount_percent ?? 0)));
+    }
+
+    /**
+     * Applies the product discount to a price and rounds it to the nearest cent.
+     */
+    public function applyDiscount(float $price): float
+    {
+        return round(max(0, $price * (1 - $this->discountPercent() / 100)), 2);
     }
 
     /**

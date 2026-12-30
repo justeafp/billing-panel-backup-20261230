@@ -18,7 +18,7 @@ import { getProducts } from '@/api/routes/account/billing/products';
 import { getCategories } from '@/api/routes/account/billing/categories';
 import type { Category, Product } from '@definitions/account/billing';
 import Money from '@/elements/billing/Money';
-import { BillingCycle, offersYearly, priceFor, yearlySavings } from '@/lib/billing';
+import { BillingCycle, discountPercent, offersYearly, priceFor, yearlySavings } from '@/lib/billing';
 import LegalLink from '@account/legal/LegalLink';
 import { useTranslation } from 'react-i18next';
 
@@ -46,6 +46,8 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
     const price = priceFor(product, yearly ? 'yearly' : 'monthly');
     const savings = yearlySavings(product);
     const free = product.price <= 0;
+    const discount = discountPercent(product);
+    const listPrice = yearly ? (product.yearlyPrice ?? product.price) : product.price;
 
     return (
         <article
@@ -73,7 +75,14 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
                     )}
                 </span>
                 <div className={'min-w-0'}>
-                    <h3 className={'truncate text-lg font-semibold text-neutral-50'}>{product.name}</h3>
+                    <h3 className={'truncate text-lg font-semibold text-neutral-50'}>
+                        {product.name}
+                        {discount > 0 && (
+                            <span className={'ml-2 rounded-full bg-theme-primary/20 px-2 py-0.5 text-xs font-semibold text-theme-primary'}>
+                                -{discount}%
+                            </span>
+                        )}
+                    </h3>
                     {product.description && (
                         <p className={'truncate text-sm text-neutral-400'}>{product.description}</p>
                     )}
@@ -84,8 +93,11 @@ const PlanCard = ({ product, cycle, highlight }: { product: Product; cycle: Bill
                 {free ? (
                     <p className={'text-4xl font-bold tracking-tight text-neutral-50'}>{t('Free')}</p>
                 ) : (
-                    <p className={'flex items-baseline gap-1'}>
+                    <p className={'flex items-baseline gap-1.5'}>
                         <Money value={price} className={'text-4xl font-bold tracking-tight text-neutral-50'} />
+                        {discount > 0 && (
+                            <Money value={listPrice} className={'text-sm text-neutral-500 line-through'} />
+                        )}
                         <span className={'text-sm text-neutral-400'}>/{yearly ? t('year') : t('month')}</span>
                     </p>
                 )}

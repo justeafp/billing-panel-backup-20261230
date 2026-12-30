@@ -17,6 +17,7 @@ import AdminTable, {
 import { Button } from '@/elements/button';
 import useFlash from '@/plugins/useFlash';
 import { useMoney } from '@admin/modules/billing/shared';
+import { applyDiscount } from '@/lib/billing';
 import { ProductActions } from './CatalogueActions';
 
 const cell = 'px-6 py-3 text-sm';
@@ -136,12 +137,26 @@ function ProductTable() {
                                             ) : (
                                                 <>
                                                     <span className={'font-medium tabular-nums text-neutral-100'}>
-                                                        {money(product.price)}
+                                                        {money(applyDiscount(product, product.price))}
                                                     </span>
+                                                    {product.discountPercent > 0 && (
+                                                        <span
+                                                            className={
+                                                                'ml-1.5 rounded bg-theme-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-theme-primary'
+                                                            }
+                                                        >
+                                                            -{product.discountPercent}%
+                                                        </span>
+                                                    )}
                                                     <span className={'text-neutral-500'}> /mo</span>
                                                     {product.yearlyPrice !== null && (
                                                         <span className={'block text-xs tabular-nums text-neutral-400'}>
-                                                            {money(product.yearlyPrice)} /yr
+                                                            {money(applyDiscount(product, product.yearlyPrice))} /yr
+                                                        </span>
+                                                    )}
+                                                    {product.discountPercent > 0 && (
+                                                        <span className={'block text-xs tabular-nums text-neutral-500 line-through'}>
+                                                            {money(product.price)} /mo
                                                         </span>
                                                     )}
                                                 </>

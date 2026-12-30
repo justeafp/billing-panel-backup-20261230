@@ -23,6 +23,7 @@ class ProductTransformer extends Transformer
             'icon' => $model->icon,
             'price' => $model->price,
             'yearly_price' => $model->yearly_price,
+            'discount_percent' => $model->discountPercent(),
             'category_id' => $model->category->id,
             'category_uuid' => $model->category->uuid,
             'description' => $model->description,

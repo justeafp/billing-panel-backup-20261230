@@ -25,6 +25,7 @@ class ProductTransformer extends Transformer
             'icon' => $model->icon,
             'price' => $model->price,
             'yearly_price' => $model->yearly_price,
+            'discount_percent' => $model->discountPercent(),
             'description' => $model->description,
             'limits' => [
                 'cpu' => $model->cpu_limit,

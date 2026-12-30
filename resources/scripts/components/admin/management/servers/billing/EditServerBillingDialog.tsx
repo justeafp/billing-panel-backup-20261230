@@ -15,7 +15,7 @@ import { getCategories } from '@/api/routes/admin/billing';
 import { getProduct, getProducts } from '@/api/routes/admin/billing';
 import { useStoreState } from '@/state/hooks';
 import { updateServerEntry as updateServer, UpdateServerValues as Values } from '@/api/routes/admin/servers';
-import { BillingCycle, offersYearly } from '@/lib/billing';
+import { BillingCycle, applyDiscount, offersYearly } from '@/lib/billing';
 
 const localToUTC = (localStr: string): Date => {
     const localDate = new Date(localStr);
@@ -192,9 +192,9 @@ export default ({ server }: { server: Server }) => {
                                                         {product.name} ({product.limits.cpu}% CPU,{' '}
                                                         {product.limits.memory / 1024}GB RAM,{' '}
                                                         {product.limits.disk / 1024}GB Disk) - {billing.currency.symbol}
-                                                        {product.price}/mo
+                                                        {applyDiscount(product, product.price)}/mo
                                                         {product.yearlyPrice !== null &&
-                                                            ` or ${billing.currency.symbol}${product.yearlyPrice}/yr`}
+                                                            ` or ${billing.currency.symbol}${applyDiscount(product, product.yearlyPrice)}/yr`}
                                                     </option>
                                                 ))}
                                             </Select>

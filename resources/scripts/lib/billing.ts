@@ -3,7 +3,17 @@ export type BillingCycle = 'monthly' | 'yearly';
 interface PricedProduct {
     price: number;
     yearlyPrice: number | null;
+    /** Percentage discount set on the product, applied to every cycle. */
+    discountPercent?: number;
 }
+
+/** The product's discount, clamped to the same 0-99 range the panel accepts. */
+export const discountPercent = (product: PricedProduct): number =>
+    Math.max(0, Math.min(99, product.discountPercent ?? 0));
+
+/** Applies the product discount to a price, matching Product::applyDiscount in the panel. */
+export const applyDiscount = (product: PricedProduct, price: number): number =>
+    Math.round(Math.max(0, price * (1 - discountPercent(product) / 100)) * 100) / 100;
 
 /**
  * The number of days a yearly billing cycle lasts for. Keep in sync with Product::YEARLY_DAYS.
@@ -21,7 +31,7 @@ export const offersYearly = (product: PricedProduct): boolean =>
  * product cannot be billed yearly, matching what the server will accept.
  */
 export const priceFor = (product: PricedProduct, cycle: BillingCycle): number =>
-    cycle === 'yearly' && offersYearly(product) ? product.yearlyPrice! : product.price;
+    applyDiscount(product, cycle === 'yearly' && offersYearly(product) ? product.yearlyPrice! : product.price);
 
 /**
  * The number of days a server stays active for after paying for a cycle.

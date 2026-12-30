@@ -27,6 +27,7 @@ export interface ProductValues {
     icon: string | undefined;
     price: number;
     yearlyPrice: number | string | null;
+    discountPercent: number | string;
     description: string;
 
     limits: {
@@ -207,9 +208,10 @@ export const getProducts = (id: number): Promise<Product[]> => {
 };
 
 // An empty yearly price means the product can only be billed on the standard cycle.
-const toProductPayload = ({ yearlyPrice, ...values }: ProductValues) => ({
+const toProductPayload = ({ yearlyPrice, discountPercent, ...values }: ProductValues) => ({
     ...values,
     yearly_price: yearlyPrice === null || yearlyPrice === '' ? null : Number(yearlyPrice),
+    discount_percent: discountPercent === '' ? 0 : Number(discountPercent),
 });
 
 export const createProduct = (id: number, values: ProductValues): Promise<Product> => {

@@ -217,6 +217,7 @@ export default class Transformers {
         icon: attributes.icon,
         price: attributes.price,
         yearlyPrice: attributes.yearly_price ?? null,
+        discountPercent: attributes.discount_percent ?? 0,
         description: attributes.description,
 
         limits: {

@@ -11,6 +11,13 @@ php artisan rensth:notify-update
 
 Gunakan `--dry-run` untuk melihat payload sebelum dikirim.
 
+## 2026-12-30 - Diskon persen per produk dan perbaikan statistik server
+
+- Form **create/edit produk** di **Admin → Billing → Categories** sekarang punya kolom **Discount (%)** (0-99). Diskon otomatis berlaku ke harga bulanan dan tahunan, dengan pratinjau harga setelah diskon.
+- Harga diskon dipakai konsisten di toko, checkout, perpanjangan, upgrade, tagihan server, dan ringkasan admin. Kode diskon tetap bisa ditumpuk di atas diskon produk.
+- Toko menampilkan badge `-X%` dan harga asli dicoret; tabel produk admin juga menampilkan harga setelah diskon.
+- **Dashboard**: kartu CPU/Memory di daftar server tidak lagi nyangkut di `100%`. Angka yang tampil sekarang adalah pemakaian asli (misalnya `196.6% / 50%` dan `700 MiB / 512 MiB`), sama seperti di halaman konsol server; batang grafiknya tetap penuh saat pemakaian melewati batas paket.
+
 ## 2026-12-30 - Perbaikan halaman Orders
 
 - **Billing → Orders** tidak lagi error: dua komponen di halaman itu (kartu ringkasan dan komponen halaman utamanya) memakai fungsi terjemahan tanpa menyiapkannya, yang membuat seluruh halaman gagal dimuat. Keduanya sudah diperbaiki dan halaman sudah diuji langsung di browser headless tanpa error.

@@ -119,6 +119,7 @@ export default ({ product }: { product?: Product }) => {
                     // @ts-expect-error the form edits the price as text
                     price: product?.price?.toString() ?? '',
                     yearlyPrice: product?.yearlyPrice?.toString() ?? '',
+                    discountPercent: product?.discountPercent?.toString() ?? '0',
                     description: product?.description ?? '',
                     limits: {
                         cpu: product?.limits.cpu ?? 100,
@@ -141,6 +142,12 @@ export default ({ product }: { product?: Product }) => {
                         .nullable()
                         .typeError('Yearly price must be a number')
                         .moreThan(0, 'Yearly price must be greater than zero'),
+                    discountPercent: number()
+                        .transform(blankToNull)
+                        .nullable()
+                        .typeError('Discount must be a number')
+                        .min(0, 'Discount cannot be negative')
+                        .max(99, 'Discount must be below 100%'),
                     description: string().transform(blankToNull).nullable().max(191).min(3),
                     limits: object().shape({
                         cpu: number().required().min(10),
@@ -155,6 +162,8 @@ export default ({ product }: { product?: Product }) => {
                 {({ values, isSubmitting, isValid, handleChange, setFieldValue, submitForm }) => {
                     const price = Number(values.price);
                     const suggestedYearly = price > 0 ? Math.round(price * 10 * 100) / 100 : null;
+                    const discount = Math.max(0, Math.min(99, Number(values.discountPercent) || 0));
+                    const discountedPrice = Math.round(price * (1 - discount / 100) * 100) / 100;
 
                     return (
                         <Form>
@@ -207,7 +216,22 @@ export default ({ product }: { product?: Product }) => {
                                                 inputMode={'decimal'}
                                                 description={'Leave empty to only offer monthly billing.'}
                                             />
+                                            <Field
+                                                id={'discountPercent'}
+                                                name={'discountPercent'}
+                                                onChange={handleChange}
+                                                label={'Discount (%)'}
+                                                placeholder={'0'}
+                                                inputMode={'decimal'}
+                                                description={'0-99. Applied to both the monthly and yearly price.'}
+                                            />
                                         </FieldRow>
+                                        {discount > 0 && price > 0 && (
+                                            <Alert type={'info'} className={'mt-4'}>
+                                                Customers pay {money(discountedPrice)} per month instead of{' '}
+                                                {money(price)} ({discount}% off).
+                                            </Alert>
+                                        )}
                                         {suggestedYearly !== null && values.yearlyPrice === '' && (
                                             <button
                                                 type={'button'}
