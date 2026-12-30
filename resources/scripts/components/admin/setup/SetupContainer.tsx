@@ -1,0 +1,77 @@
+import { Button } from '@/elements/button';
+import { useEffect, useState } from 'react';
+import ThemeSelect from './ThemeSelect';
+import MigrationChecker from './MigrationChecker';
+import ModeSelection from './ModeSelection';
+import { finishSetup } from '@/api/setup';
+import { ArrowLeftIcon, ArrowRightIcon, CheckCircleIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import Icon from '@/elements/Icon';
+
+export default () => {
+    const [stage, setStage] = useState<number>(1);
+    const [fadeIn, setFadeIn] = useState(false);
+
+    useEffect(() => {
+        setFadeIn(true);
+    }, []);
+
+    const doFinish = () => {
+        finishSetup().then(() => {
+            window.location.reload();
+        });
+    };
+
+    return (
+        <div className={'min-h-screen static flex'}>
+            <div
+                className={`m-auto flex justify-center transition-opacity duration-1000 max-w-7xl ${
+                    fadeIn ? 'opacity-100' : 'opacity-0'
+                }`}
+            >
+                {stage === 1 && (
+                    <div>
+                        <h1 className={'text-5xl lg:text-8xl'}>
+                            Welcome to <span className={'text-theme-primary'}>Rensth</span>
+                        </h1>
+                        <p className={'italic text-gray-400 text-center'}>
+                            It&apos;s great to have you here. Let&apos;s get started.
+                        </p>
+                    </div>
+                )}
+                {stage === 2 && <MigrationChecker />}
+                {stage === 3 && <ThemeSelect />}
+                {stage === 4 && <ModeSelection />}
+                {stage === 5 && (
+                    <div>
+                        <h1 className={'text-5xl lg:text-8xl'}>
+                            Thanks for choosing <span className={'text-theme-primary'}>Rensth</span>
+                        </h1>
+                        <p className={'italic text-gray-400 text-center'}>
+                            Your instance has been configured and is ready for use.
+                        </p>
+                    </div>
+                )}
+                <div className={'absolute bottom-12 right-12 space-x-2'}>
+                    {stage > 1 ? (
+                        <Button.Text onClick={() => setStage(stage - 1)} variant={Button.Variants.Secondary}>
+                            Go Back <Icon icon={ArrowLeftIcon} className={'ml-2 mt-1'} />
+                        </Button.Text>
+                    ) : (
+                        <Button.Text onClick={doFinish} variant={Button.Variants.Secondary}>
+                            Skip Setup <Icon icon={XMarkIcon} className={'ml-2 mt-1'} />
+                        </Button.Text>
+                    )}
+                    {stage < 5 ? (
+                        <Button onClick={() => setStage(stage + 1)}>
+                            Continue <Icon icon={ArrowRightIcon} className={'ml-2 mt-1'} />
+                        </Button>
+                    ) : (
+                        <Button onClick={doFinish}>
+                            Finish <Icon icon={CheckCircleIcon} className={'ml-2 mt-1'} />
+                        </Button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};

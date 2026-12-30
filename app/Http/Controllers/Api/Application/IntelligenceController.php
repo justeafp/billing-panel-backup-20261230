@@ -1,0 +1,78 @@
+<?php
+
+namespace Everest\Http\Controllers\Api\Application;
+
+use GeminiAPI\Client;
+use Everest\Models\Setting;
+use Everest\Facades\Activity;
+use Illuminate\Http\Response;
+use Illuminate\Http\JsonResponse;
+use GeminiAPI\Resources\Parts\TextPart;
+use Everest\Exceptions\DisplayException;
+use Everest\Http\Requests\Api\Application\Intelligence;
+
+class IntelligenceController extends ApplicationApiController
+{
+    /**
+     * IntelligenceController constructor.
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Update the AI settings for the Panel.
+     *
+     * @throws \Throwable
+     */
+    public function update(Intelligence\UpdateIntelligenceSettingsRequest $request): Response
+    {
+        foreach ($request->normalize() as $key => $value) {
+            if ($key == 'key' && is_bool($value)) {
+                continue;
+            }
+
+            Setting::set('settings::modules:ai:' . $key, $value);
+        }
+
+        Activity::event('admin:ai:update')
+            ->property('settings', $this->redactKey($request->normalize()))
+            ->description('RensthAI settings were updated')
+            ->log();
+
+        return $this->returnNoContent();
+    }
+
+    /**
+     * Hides the API key so that it is never written to the activity log.
+     */
+    protected function redactKey(array $settings): array
+    {
+        if (is_string($settings['key'] ?? null)) {
+            $settings['key'] = '[redacted]';
+        }
+
+        return $settings;
+    }
+
+    /**
+     * Send a query to RensthAI through Gemini.
+     *
+     * @throws \Throwable
+     */
+    public function query(Intelligence\QueryRequest $request): JsonResponse
+    {
+        if (!config('modules.ai.enabled')) {
+            throw new DisplayException('The RensthAI module is not enabled.');
+        }
+
+        $client = new Client(config('modules.ai.key'));
+
+        $response = $client->geminiPro()->generateContent(
+            new TextPart($request->input('query')),
+        );
+
+        return response()->json($response->text());
+    }
+}

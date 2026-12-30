@@ -1,0 +1,15 @@
+.icons {
+    @apply flex space-x-1 transition-colors duration-150 text-neutral-500;
+
+    & svg {
+        @apply px-1 py-px cursor-pointer hover:text-neutral-50 h-5 w-auto;
+    }
+}
+
+.description {
+    @apply mt-1 text-sm text-neutral-400 break-words line-clamp-2 pr-4;
+
+    & strong {
+        @apply text-neutral-100 font-medium break-all;
+    }
+}

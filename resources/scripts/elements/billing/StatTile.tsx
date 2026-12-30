@@ -1,0 +1,30 @@
+import { ReactNode } from 'react';
+import classNames from 'classnames';
+import { colors, withAlpha } from '@/lib/theme';
+import Icon, { type IconType } from '@/elements/Icon';
+
+interface Props {
+    icon: IconType;
+    label: string;
+    value: ReactNode;
+    caption?: ReactNode;
+    className?: string;
+}
+
+export default ({ icon, label, value, caption, className }: Props) => {
+    return (
+        <div className={classNames('glass p-4 rounded-xl', className)}>
+            <div className={'flex items-center justify-between'}>
+                <p className={'text-gray-400 text-xs font-semibold uppercase tracking-wide'}>{label}</p>
+                <div
+                    className={'w-8 h-8 rounded-lg flex items-center justify-center shrink-0'}
+                    style={{ backgroundColor: withAlpha('primary', 0.1) }}
+                >
+                    <Icon icon={icon} className={'w-3.5 h-3.5'} style={{ color: colors.primary }} />
+                </div>
+            </div>
+            <p className={'text-2xl lg:text-3xl font-bold font-header mt-3 text-neutral-100 truncate'}>{value}</p>
+            {caption && <p className={'text-gray-500 text-xs mt-1'}>{caption}</p>}
+        </div>
+    );
+};

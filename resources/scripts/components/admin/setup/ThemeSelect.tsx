@@ -1,0 +1,76 @@
+import { updateColors } from '@/api/routes/admin/theme';
+import useStatus from '@/plugins/useStatus';
+import { useState } from 'react';
+import { applyColor, resolveColor } from '@/lib/theme';
+import AdminBox from '@/elements/AdminBox';
+import { CheckCircleIcon } from '@heroicons/react/24/outline';
+import { CircleIcon } from '@/elements/CustomIcons';
+import Icon from '@/elements/Icon';
+
+const colorOptions = [
+    { hex: '#dc2626', name: 'Rensth Red' },
+    { hex: '#16a34a', name: 'Emerald' },
+    { hex: '#12aaaa', name: 'Microsoft Teal' },
+    { hex: '#9D00FF', name: 'Iris Purple' },
+    { hex: '#FFA500', name: 'Amber' },
+    { hex: '#32559f', name: 'Ocean Blue' },
+    { hex: '#ff99c8', name: 'Blossom' },
+    { hex: '#5e6472', name: 'Graphite' },
+];
+
+export default () => {
+    const { status, setStatus } = useStatus();
+    const [selected, setSelected] = useState(() => resolveColor('primary').toLowerCase());
+
+    const changeColor = (hex: string) => {
+        setStatus('loading');
+
+        updateColors('primary', hex).then(() => {
+            setStatus('success');
+            setSelected(hex.toLowerCase());
+            applyColor('primary', hex);
+        });
+    };
+
+    return (
+        <div>
+            <div className={'w-full flex flex-row items-center mb-8'}>
+                <div className={'flex flex-col flex-shrink'} style={{ minWidth: '0' }}>
+                    <h2 className={'text-2xl text-neutral-50 font-header font-medium'}>Theme Preferences</h2>
+                    <p
+                        className={
+                            'hidden lg:block text-base text-neutral-400 whitespace-nowrap overflow-ellipsis overflow-hidden'
+                        }
+                    >
+                        Select a preferred primary color for your Panel UI.
+                    </p>
+                </div>
+            </div>
+            <AdminBox status={status} title={'Set Primary Color'}>
+                <div className={'grid grid-cols-4 lg:grid-cols-8 gap-4 lg:gap-8'}>
+                    {colorOptions.map(option => (
+                        <div
+                            className={'text-center relative'}
+                            key={option.hex}
+                            onClick={() => changeColor(option.hex)}
+                        >
+                            <Icon
+                                icon={CircleIcon}
+                                style={{ color: option.hex }}
+                                size={'3x'}
+                                className={'hover:brightness-125 transition duration-300'}
+                            />
+                            {selected === option.hex.toLowerCase() && (
+                                <div className={'absolute top-[10px] right-[27px]'}>
+                                    <CheckCircleIcon className={'w-7'} />
+                                </div>
+                            )}
+                            <p className={'italic text-xs mt-1 text-gray-400'}>{option.name}</p>
+                        </div>
+                    ))}
+                </div>
+            </AdminBox>
+            <p className={'text-gray-400 mt-2 text-right'}>Select a color from the options to apply it.</p>
+        </div>
+    );
+};
