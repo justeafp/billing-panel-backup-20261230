@@ -52,7 +52,7 @@ class ResourceGuardCommand extends Command
                 $cooldownKey = "resource-guard:cooldown:{$server->uuid}";
 
                 $state = $stats['state'] ?? 'offline';
-                if (!in_array($state, ['running', 'starting'], true)) {
+                if ($state !== 'running') {
                     Cache::forget($strikeKey);
 
                     continue;
@@ -61,6 +61,16 @@ class ResourceGuardCommand extends Command
                 $usage = $stats['utilization'] ?? [];
                 $memoryBytes = (float) ($usage['memory_bytes'] ?? 0);
                 $cpuAbsolute = (float) ($usage['cpu_absolute'] ?? 0);
+                // Wings reports uptime in milliseconds.
+                $uptimeSeconds = (int) round(((float) ($usage['uptime'] ?? 0)) / 1000);
+
+                // Booting and installing spikes CPU and memory; give a server five
+                // minutes to settle before judging its usage.
+                if ($uptimeSeconds < 300) {
+                    Cache::forget($strikeKey);
+
+                    continue;
+                }
 
                 $memoryLimit = (int) $server->memory;
                 $cpuLimit = (int) $server->cpu;
